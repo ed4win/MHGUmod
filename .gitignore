@@ -1,0 +1,28 @@
+# Game dumps and archives
+*.nsp
+*.xci
+*.romfs
+*.arc
+*.bin
+*.nso
+*.nro
+*.npdm
+
+# Build output
+**/target/
+**/build/
+**/dist/
+*.so
+*.a
+*.rlib
+*.rmeta
+*.exe
+*.dll
+*.o
+
+# Generated local reports and caches
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak

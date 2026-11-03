@@ -1,0 +1,16 @@
+[package]
+name = "sa_gp"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+bench = false
+
+[dependencies]
+mhgu-forge = "1.5.0"
+log = "0.4"
+
+
