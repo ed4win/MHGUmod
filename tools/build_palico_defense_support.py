@@ -95,8 +95,11 @@ def _parse_targets(spec):
     return targets
 
 
-if os.environ.get("MHGU_SUPPORT_TARGETS"):
-    FIELD_TARGETS = _parse_targets(os.environ["MHGU_SUPPORT_TARGETS"])
+_SPEC = os.environ.get("MHGU_SUPPORT_TARGETS")
+if _SPEC is not None:
+    # "none" builds the vanilla support table (defense change only), which is
+    # what the measurement baseline needs.
+    FIELD_TARGETS = {} if _SPEC.strip().lower() in ("", "none") else _parse_targets(_SPEC)
 
 # Deliberately off; keep the code path for later use.
 APPLY_AI_WEIGHT_BOOST = False
