@@ -125,6 +125,8 @@ def main():
     parser.add_argument("--expect-resident",
                         default=os.environ.get("MHGU_EXPECT_RESIDENT"),
                         help="sha256 of the resident.arc that this package must contain")
+    parser.add_argument("--extra", action="append", default=[], metavar="DEST=SOURCE",
+                        help="copy an extra file into the package (repeatable)")
     args = parser.parse_args()
     if not args.out:
         parser.error("--out (or MHGU_OUT) is required")
@@ -138,6 +140,12 @@ def main():
     files = build_file_table(os.path.abspath(args.prowler_build), os.path.abspath(args.palico_build),
                              os.path.abspath(args.staging), os.path.abspath(args.vanilla),
                              os.path.abspath(args.previous), args.expect_resident.lower())
+    for spec in args.extra:
+        dest, _, path = spec.partition("=")
+        path = os.path.abspath(path)
+        if not dest or not os.path.isfile(path):
+            raise SystemExit(f"bad --extra (expected DEST=existing-file): {spec}")
+        files.append((dest, path, sha256(path), "附带变体：由同名构建脚本产出"))
 
     seen = set()
     for dest, src, expect, _note in files:
