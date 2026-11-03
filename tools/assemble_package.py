@@ -39,7 +39,7 @@ def env_or(name, fallback):
     return value if value else fallback
 
 
-def build_file_table(prowler, palico, staging, vanilla, previous, resident_sha):
+def build_file_table(prowler, palico, staging, vanilla, previous, resident_sha, nro_sha):
     """destination (relative, forward slashes) -> (absolute source, sha256, note).
 
     The hashes are the contracted outputs of this build. A mismatch means a
@@ -64,8 +64,8 @@ def build_file_table(prowler, palico, staging, vanilla, previous, resident_sha):
          "原版回填：本版不修改 AI 选择权重，用于覆盖旧包残留的加权版本"),
         ("romfs/nativeNX/plugins/prowler_sa.nro",
          os.path.join(staging, "sa_gp.nro"),
-         "a1de3a6f34604882c5cdf92b015dcc570d27b177be44751c2f46e38e0631ddea",
-         "由 plugin/lib.rs 本次编译产出"),
+         nro_sha,
+         "由 plugin/src/lib.rs 本次编译产出（哈希由 --expect-nro 锁定）"),
         ("exefs/subsdk9",
          os.path.join(previous, "exefs", "subsdk9"),
          "08fc192aaa56b668d8d2ff019957d91064b6f0121b4955c03c15a89583d99e14",
@@ -125,6 +125,9 @@ def main():
     parser.add_argument("--expect-resident",
                         default=os.environ.get("MHGU_EXPECT_RESIDENT"),
                         help="sha256 of the resident.arc that this package must contain")
+    parser.add_argument("--expect-nro",
+                        default=os.environ.get("MHGU_EXPECT_NRO"),
+                        help="sha256 of the plugin NRO that this package must contain")
     parser.add_argument("--extra", action="append", default=[], metavar="DEST=SOURCE",
                         help="copy an extra file into the package (repeatable)")
     args = parser.parse_args()
@@ -132,6 +135,8 @@ def main():
         parser.error("--out (or MHGU_OUT) is required")
     if not args.expect_resident:
         parser.error("--expect-resident (or MHGU_EXPECT_RESIDENT) is required")
+    if not args.expect_nro:
+        parser.error("--expect-nro (or MHGU_EXPECT_NRO) is required")
 
     out = os.path.abspath(args.out)
     if os.path.exists(out):
@@ -139,7 +144,8 @@ def main():
 
     files = build_file_table(os.path.abspath(args.prowler_build), os.path.abspath(args.palico_build),
                              os.path.abspath(args.staging), os.path.abspath(args.vanilla),
-                             os.path.abspath(args.previous), args.expect_resident.lower())
+                             os.path.abspath(args.previous), args.expect_resident.lower(),
+                             args.expect_nro.lower())
     for spec in args.extra:
         dest, _, path = spec.partition("=")
         path = os.path.abspath(path)

@@ -46,11 +46,17 @@ static LATCH_FRAME: AtomicU32 = AtomicU32::new(0);
 
 static LOGS: AtomicU32 = AtomicU32::new(0);
 
+// 治疗记录（诊断用）
+static TICK: AtomicU32 = AtomicU32::new(0); // forge_onUpdate 每帧自增，比受击钩子可靠
+static HEALS: AtomicU32 = AtomicU32::new(0);
+static LAST_HEAL_TICK: AtomicU32 = AtomicU32::new(0);
+
 const ACT_TYPE: u32 = 0x2506;
 const ACT_NO: u32 = 0x250A;
 const POS_OFF: u32 = 0x40;
 const HIT_PENDING: u32 = 12768;
 const HP_OFF: u32 = 5078;
+const HP_MAX_OFF: u32 = 5080;
 
 /// 每帧的受击处理入口（文件级已核对 main+0x2EE508 == push {r4-r11,lr}）
 const SITE_ATTACK: u32 = 0x002E_E508;
@@ -90,6 +96,11 @@ const PCT_CLAW_AIR: i32 = 60;
 
 /// 受击结算前减伤总开关。关掉时插件只剩抗打断与后空翻。
 const ENABLE_DAMAGE_SCALE: bool = true;
+/// 治疗记录：把玩家每一次被治疗写进 sdmc:/forge-loader.log。
+/// 这是诊断功能，成品发布前应关掉。
+const ENABLE_HEAL_LOG: bool = true;
+/// 单场最多记录多少条，避免日志无限增长
+const HEAL_LOG_LIMIT: u32 = 3000;
 /// 实机排查用：true 时启动忙等约 3 秒，卡顿可见说明插件已加载
 const LOAD_PROBE_SPIN: bool = false;
 
@@ -284,10 +295,42 @@ fn on_attack_tick(player: u32) -> i32 {
 }
 
 // ---------------------------------------------------------------- hook 2
+/// 记录一次玩家被治疗。只写日志，不改任何内存。
+///
+/// 输出格式（一行一条，便于后续统计间隔与回复量分布）：
+///   [heal] n=序号 t=帧 dt=距上次的帧数 d=+回复量 hp=治疗后/上限 vt=vtable偏移
+fn log_heal(player: u32, delta: i32) {
+    let n = HEALS.fetch_add(1, Ordering::Relaxed);
+    if n >= HEAL_LOG_LIMIT {
+        return;
+    }
+    let tick = TICK.load(Ordering::Relaxed);
+    let last = LAST_HEAL_TICK.swap(tick, Ordering::Relaxed);
+    let dt = tick.wrapping_sub(last);
+    unsafe {
+        let hp = rd16(player.wrapping_add(HP_OFF)) as u32;
+        let hp_max = rd16(player.wrapping_add(HP_MAX_OFF)) as u32;
+        let vt = rd32(player).wrapping_sub(BASE.load(Ordering::Relaxed));
+        log::info!(
+            "[heal] n={} t={} dt={} d=+{} hp={}/{} vt={:#x}",
+            n, tick, dt, delta, hp, hp_max, vt
+        );
+    }
+}
+
 /// 玩家 HP 增减核心。负数 delta = 承伤；在这里缩放属于「结算前」，
 /// 致死判定与橡子回复随后看到的就是缩放后的同一个数。
+/// 正数 delta = 回复，只做记录，不改数值。
 #[forge::hook(offset = 0x002A_451C)]
 fn on_hp_delta(player: u32, delta: i32, mode: i32) -> i32 {
+    if delta > 0 {
+        if !ENABLE_HEAL_LOG {
+            return original!(player, delta, mode);
+        }
+        let r = original!(player, delta, mode);
+        log_heal(player, delta);
+        return r;
+    }
     if !ENABLE_DAMAGE_SCALE || delta >= 0 || !is_prowler(player) {
         return original!(player, delta, mode);
     }
@@ -302,6 +345,8 @@ fn on_hp_delta(player: u32, delta: i32, mode: i32) -> i32 {
 // ---------------------------------------------------------------- per frame
 #[unsafe(no_mangle)]
 pub extern "C" fn forge_onUpdate(_dt: f32) {
+    TICK.fetch_add(1, Ordering::Relaxed);
+
     // 锁位：只在「恢复待执行 / 刚恢复完」的窗口内生效，且当前动作必须是
     // 受击硬直或终结爪本身，避免锁住正常动作。
     let hold = POS_HOLD.load(Ordering::Relaxed);
@@ -366,7 +411,7 @@ fn main() {
     forge::install_hook!(base, on_attack_tick);
 
     let mut hp_ok = false;
-    if ENABLE_DAMAGE_SCALE {
+    if ENABLE_DAMAGE_SCALE || ENABLE_HEAL_LOG {
         let hp_site = base.wrapping_add(SITE_HP_DELTA);
         let hp_sig = unsafe { rd32(hp_site) };
         if hp_sig == ARM_PUSH_R4_R7_R11_LR {
@@ -378,8 +423,8 @@ fn main() {
     }
 
     log::info!(
-        "[sa] prowler_sa ready base={:#010x} attack_hook=ok hp_hook={} scale={}",
-        base, hp_ok, ENABLE_DAMAGE_SCALE
+        "[sa] prowler_sa ready base={:#010x} attack_hook=ok hp_hook={} scale={} heal_log={}",
+        base, hp_ok, ENABLE_DAMAGE_SCALE, ENABLE_HEAL_LOG
     );
 
     if LOAD_PROBE_SPIN {
