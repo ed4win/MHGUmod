@@ -56,8 +56,8 @@ def build_file_table(prowler, palico, staging, vanilla, previous):
          "动作派生恢复原版，仅收刀特殊攻击键 -> 回家玉(85)"),
         ("romfs/nativeNX/loc/arc/resident.arc",
          os.path.join(palico, "nativeNX", "loc", "arc", "resident.arc"),
-         "bdc7c6e45990384451aaa4ff9aba39ee7f098a400484a068763d46b3ecbafecd",
-         "随从倾向基础防御 x2.00 + 真·回复笛 mReuseTime 单技能实验"),
+         "732337696302360f69eb0d886f5bc67e5240cf38f36fc7f96466430ff8630fe6",
+         "随从倾向基础防御 x2.00 + 真·回复笛时间字段极值实验（init/relot/reuse = 1）"),
         ("romfs/nativeNX/arc/otomo/otomo_quest.arc",
          os.path.join(vanilla, "nativeNX", "arc", "otomo", "otomo_quest.arc"),
          "c9f060124b6c1f4c41cb358328fb2558292609caf3e824903a1b85468a441a28",
@@ -174,7 +174,7 @@ def main():
             stream.write(text)
 
     with open(os.path.join(out, "文件校验.txt"), "w", encoding="utf-8", newline="\r\n") as stream:
-        stream.write("MHGU 猎猫与随从综合测试版 2026-11-03 文件校验\n")
+        stream.write(f"MHGU 猎猫与随从 {os.path.basename(out)} 文件校验\n")
         stream.write("算法：SHA-256；数值为该行末尾相对路径文件的哈希\n")
         stream.write("生成方式：构建脚本按实际写入磁盘的文件重新计算，不是从旧清单复制\n\n")
         stream.write(manifest_text + "\n")
