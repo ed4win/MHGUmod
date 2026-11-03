@@ -1,0 +1,393 @@
+//! 猎猫插件：终结爪抗打断 + 单次后空翻无敌 + 受击结算前减伤
+//!
+//! 设计要点（对应交接说明 6.1 / 6.2 / 6.3）：
+//!
+//! 1. **单一恢复状态机**。只有「受击当帧仍处在 69 / 102」才武装恢复，
+//!    恢复目标就是受击前的那个动作本身。不存在第二套 GUARD 窗口，
+//!    因此不会再出现 102 被恢复成 69 的路径。
+//! 2. **74 磨爪完全排除**。74 既不会被记录成安全动作，也不会被拉回，
+//!    也不会被锁位。
+//! 3. **后空翻单次**。type 1 / act 325 期间最多保护 36 帧，动作结束后
+//!    独立尾窗 24 帧；不续翻、不锁坐标、不播特效。
+//! 4. **受击结算前减伤**。挂在玩家 HP 增减核心函数上，把负数 delta
+//!    （=承伤）在写进 HP 之前缩放，因此致死判定与橡子回复看到的是同一个
+//!    缩放后的数值，不存在「先结算后返血」的不同步问题。
+//! 5. 没有任何 HP 回写逻辑。
+//!
+//! 验证层级：本文件只做到「编译 + 文件级签名核对」（见 _work/check_nso_hook.py）。
+//! 两个 hook 点都在入口处校验原始指令字，签名不符时跳过安装并打日志，
+//! 不会盲目改写。
+
+#![no_std]
+
+use core::sync::atomic::{AtomicU32, Ordering};
+
+static BASE: AtomicU32 = AtomicU32::new(0);
+static CUR: AtomicU32 = AtomicU32::new(0); // 最近一次看到的猎猫指针
+static LAST_PLAYER: AtomicU32 = AtomicU32::new(0); // 用于跨任务检测指针变化
+static FRAME: AtomicU32 = AtomicU32::new(0); // 受击处理入口调用计数（=帧驱动）
+
+// 终结爪恢复
+static PENDING: AtomicU32 = AtomicU32::new(0); // 还有几帧执行恢复
+static RESTORE_ACT: AtomicU32 = AtomicU32::new(0); // 恢复到哪个动作
+static POS_HOLD: AtomicU32 = AtomicU32::new(0); // 剩余锁位帧
+static HIT_X: AtomicU32 = AtomicU32::new(0);
+static HIT_Y: AtomicU32 = AtomicU32::new(0);
+static HIT_Z: AtomicU32 = AtomicU32::new(0);
+
+// 后空翻
+static BF_ACTIVE: AtomicU32 = AtomicU32::new(0);
+static BF_FRAMES: AtomicU32 = AtomicU32::new(0); // 已保护的动作帧数
+static BF_TAIL: AtomicU32 = AtomicU32::new(0); // 动作结束后的尾窗剩余帧
+
+// 减伤用的动作锁存
+static LATCH_ACT: AtomicU32 = AtomicU32::new(0xFFFF);
+static LATCH_FRAME: AtomicU32 = AtomicU32::new(0);
+
+static LOGS: AtomicU32 = AtomicU32::new(0);
+
+const ACT_TYPE: u32 = 0x2506;
+const ACT_NO: u32 = 0x250A;
+const POS_OFF: u32 = 0x40;
+const HIT_PENDING: u32 = 12768;
+const HP_OFF: u32 = 5078;
+
+/// 每帧的受击处理入口（文件级已核对 main+0x2EE508 == push {r4-r11,lr}）
+const SITE_ATTACK: u32 = 0x002E_E508;
+/// 动作切换
+const CHANGE_ACTION: u32 = 0x002A_B670;
+/// 玩家 HP 增减核心（文件级已核对 main+0x2A451C == push {r4-r7,r11,lr}）
+const SITE_HP_DELTA: u32 = 0x002A_451C;
+/// 猎猫 vtable
+const PR_VTABLE: u32 = 0x0175_15EC;
+
+const ARM_PUSH_R4_R11_LR: u32 = 0xE92D_4FF0;
+const ARM_PUSH_R4_R7_R11_LR: u32 = 0xE92D_48F0;
+
+const TARGET_TYPE: u32 = 16;
+const ACT_CLAW: u32 = 69;
+const ACT_CLAW_AIR: u32 = 102;
+const ACT_SHARPEN: u32 = 74;
+
+/// 受击后等几帧再拉回（让当帧的受击结算先跑完）
+const RESTORE_DELAY: u32 = 3;
+/// 拉回后锁坐标的帧数，抵消击退惯性
+const POS_HOLD_FRAMES: u32 = 12;
+/// 未超出这个帧数时，减伤仍采用受击当帧锁存的动作
+const LATCH_FRESH: u32 = 3;
+
+const FLINCH_ACTS: [u32; 6] = [4, 5, 25, 36, 100, 101];
+
+const BACKFLIP_TYPE: u32 = 1;
+const BACKFLIP_ACT: u32 = 325;
+const BACKFLIP_ACTION_FRAMES: u32 = 36;
+const BACKFLIP_TAIL_FRAMES: u32 = 24;
+
+/// 承伤百分比：普通状态 / 69 / 102
+const PCT_NORMAL: i32 = 85;
+const PCT_CLAW: i32 = 70;
+const PCT_CLAW_AIR: i32 = 60;
+
+/// 受击结算前减伤总开关。关掉时插件只剩抗打断与后空翻。
+const ENABLE_DAMAGE_SCALE: bool = true;
+/// 实机排查用：true 时启动忙等约 3 秒，卡顿可见说明插件已加载
+const LOAD_PROBE_SPIN: bool = false;
+
+macro_rules! dbg_log {
+    ($($arg:tt)*) => {
+        if LOGS.fetch_add(1, Ordering::Relaxed) < 120 {
+            ::log::info!($($arg)*);
+        }
+    };
+}
+
+unsafe fn rd16(a: u32) -> u16 {
+    unsafe { core::ptr::read_volatile(a as *const u16) }
+}
+unsafe fn rd32(a: u32) -> u32 {
+    unsafe { core::ptr::read_volatile(a as *const u32) }
+}
+unsafe fn wr8(a: u32, v: u8) {
+    unsafe { core::ptr::write_volatile(a as *mut u8, v) }
+}
+unsafe fn wr32(a: u32, v: u32) {
+    unsafe { core::ptr::write_volatile(a as *mut u32, v) }
+}
+
+fn is_ptr(p: u32) -> bool {
+    p >= 0x1000_0000 && p < 0xF000_0000 && (p & 3) == 0
+}
+
+fn is_prowler(player: u32) -> bool {
+    if !is_ptr(player) {
+        return false;
+    }
+    let vt = unsafe { rd32(player) };
+    vt == BASE.load(Ordering::Relaxed).wrapping_add(PR_VTABLE)
+}
+
+fn act_of(player: u32) -> (u32, u32) {
+    unsafe {
+        (
+            rd16(player.wrapping_add(ACT_TYPE)) as u32,
+            rd16(player.wrapping_add(ACT_NO)) as u32,
+        )
+    }
+}
+
+fn is_flinch(act: u32) -> bool {
+    let mut i = 0;
+    while i < FLINCH_ACTS.len() {
+        if FLINCH_ACTS[i] == act {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+fn is_claw_chain(act: u32) -> bool {
+    act == ACT_CLAW || act == ACT_CLAW_AIR
+}
+
+unsafe fn change_action(player: u32, ty: i32, act: i32, flags: i32) -> i32 {
+    let base = BASE.load(Ordering::Relaxed);
+    if base == 0 {
+        return -1;
+    }
+    let f: unsafe extern "C" fn(u32, i32, i32, i32) -> i32 =
+        unsafe { core::mem::transmute(base.wrapping_add(CHANGE_ACTION)) };
+    unsafe { f(player, ty, act, flags) }
+}
+
+/// 清空所有瞬时状态。换人 / 离开任务 / 指针失效时调用，避免跨任务残留。
+fn reset_transient() {
+    PENDING.store(0, Ordering::Relaxed);
+    POS_HOLD.store(0, Ordering::Relaxed);
+    BF_ACTIVE.store(0, Ordering::Relaxed);
+    BF_FRAMES.store(0, Ordering::Relaxed);
+    BF_TAIL.store(0, Ordering::Relaxed);
+    LATCH_ACT.store(0xFFFF, Ordering::Relaxed);
+    LATCH_FRAME.store(0, Ordering::Relaxed);
+    RESTORE_ACT.store(0, Ordering::Relaxed);
+}
+
+fn damage_percent(player: u32) -> i32 {
+    let (_, act) = act_of(player);
+    if act == ACT_CLAW {
+        return PCT_CLAW;
+    }
+    if act == ACT_CLAW_AIR {
+        return PCT_CLAW_AIR;
+    }
+    if is_flinch(act) {
+        let frame = FRAME.load(Ordering::Relaxed);
+        if frame.wrapping_sub(LATCH_FRAME.load(Ordering::Relaxed)) <= LATCH_FRESH {
+            let latched = LATCH_ACT.load(Ordering::Relaxed);
+            if latched == ACT_CLAW {
+                return PCT_CLAW;
+            }
+            if latched == ACT_CLAW_AIR {
+                return PCT_CLAW_AIR;
+            }
+        }
+    }
+    PCT_NORMAL
+}
+
+fn scale_damage(delta: i32, percent: i32) -> i32 {
+    let scaled = (delta as i64 * percent as i64) / 100;
+    let scaled = if scaled > -1 { -1 } else { scaled };
+    scaled as i32
+}
+
+// ---------------------------------------------------------------- hook 1
+/// 每帧的受击处理入口。同时充当帧驱动、后空翻状态机、终结爪恢复状态机。
+#[forge::hook(offset = 0x002E_E508)]
+fn on_attack_tick(player: u32) -> i32 {
+    unsafe {
+        if !is_prowler(player) {
+            return original!(player);
+        }
+        FRAME.fetch_add(1, Ordering::Relaxed);
+
+        let previous = LAST_PLAYER.swap(player, Ordering::Relaxed);
+        if previous != player {
+            // 换了玩家对象（重开任务 / 换角色）：丢掉上一局的残留状态
+            reset_transient();
+        }
+        CUR.store(player, Ordering::Relaxed);
+
+        let (ty, act) = act_of(player);
+        // 记录受击前所在动作，供减伤在结算后仍能取到正确档位
+        LATCH_ACT.store(act, Ordering::Relaxed);
+        LATCH_FRAME.store(FRAME.load(Ordering::Relaxed), Ordering::Relaxed);
+
+        // ---- 后空翻：单次保护 + 独立尾窗 ----
+        let rolling = ty == BACKFLIP_TYPE && act == BACKFLIP_ACT;
+        if rolling {
+            if BF_ACTIVE.swap(1, Ordering::Relaxed) == 0 {
+                BF_FRAMES.store(0, Ordering::Relaxed);
+                BF_TAIL.store(0, Ordering::Relaxed);
+            }
+            let used = BF_FRAMES.load(Ordering::Relaxed);
+            if used < BACKFLIP_ACTION_FRAMES {
+                BF_FRAMES.store(used + 1, Ordering::Relaxed);
+                wr8(player.wrapping_add(HIT_PENDING), 0);
+                return 1;
+            }
+            // 超过预算后不再保护，也不续翻
+            return original!(player);
+        }
+        if BF_ACTIVE.swap(0, Ordering::Relaxed) == 1 {
+            BF_TAIL.store(BACKFLIP_TAIL_FRAMES, Ordering::Relaxed);
+        }
+        let tail = BF_TAIL.load(Ordering::Relaxed);
+        if tail > 0 {
+            BF_TAIL.store(tail - 1, Ordering::Relaxed);
+            wr8(player.wrapping_add(HIT_PENDING), 0);
+            return 1;
+        }
+
+        // ---- 74 磨爪：明确不进入终结爪恢复状态机 ----
+        if act == ACT_SHARPEN {
+            return original!(player);
+        }
+
+        // ---- 终结爪：只有受击当帧确实在 69 / 102 才武装恢复 ----
+        if ty != TARGET_TYPE || !is_claw_chain(act) {
+            // 74 磨爪、其它动作：原样放行，不锁位、不恢复
+            return original!(player);
+        }
+
+        let px = rd32(player.wrapping_add(POS_OFF));
+        let py = rd32(player.wrapping_add(POS_OFF + 4));
+        let pz = rd32(player.wrapping_add(POS_OFF + 8));
+
+        let r = original!(player);
+
+        let (_, act_after) = act_of(player);
+        if act_after != act && is_flinch(act_after) {
+            HIT_X.store(px, Ordering::Relaxed);
+            HIT_Y.store(py, Ordering::Relaxed);
+            HIT_Z.store(pz, Ordering::Relaxed);
+            RESTORE_ACT.store(act, Ordering::Relaxed);
+            PENDING.store(RESTORE_DELAY, Ordering::Relaxed);
+            POS_HOLD.store(RESTORE_DELAY + POS_HOLD_FRAMES, Ordering::Relaxed);
+            dbg_log!("[sa] claw {} hit -> flinch {}, restore in {}f", act, act_after, RESTORE_DELAY);
+        } else if act_after != act {
+            // 正常打完（例如 69 -> 102）：放行，不重播、不拉回
+            dbg_log!("[sa] claw {} -> {} (normal transition)", act, act_after);
+        }
+        r
+    }
+}
+
+// ---------------------------------------------------------------- hook 2
+/// 玩家 HP 增减核心。负数 delta = 承伤；在这里缩放属于「结算前」，
+/// 致死判定与橡子回复随后看到的就是缩放后的同一个数。
+#[forge::hook(offset = 0x002A_451C)]
+fn on_hp_delta(player: u32, delta: i32, mode: i32) -> i32 {
+    if !ENABLE_DAMAGE_SCALE || delta >= 0 || !is_prowler(player) {
+        return original!(player, delta, mode);
+    }
+    let percent = damage_percent(player);
+    let scaled = scale_damage(delta, percent);
+    if percent != PCT_NORMAL {
+        dbg_log!("[sa] damage {} -> {} ({}%)", delta, scaled, percent);
+    }
+    original!(player, scaled, mode)
+}
+
+// ---------------------------------------------------------------- per frame
+#[unsafe(no_mangle)]
+pub extern "C" fn forge_onUpdate(_dt: f32) {
+    // 锁位：只在「恢复待执行 / 刚恢复完」的窗口内生效，且当前动作必须是
+    // 受击硬直或终结爪本身，避免锁住正常动作。
+    let hold = POS_HOLD.load(Ordering::Relaxed);
+    if hold > 0 {
+        let p = CUR.load(Ordering::Relaxed);
+        if is_prowler(p) {
+            let (_, act) = act_of(p);
+            if is_flinch(act) || is_claw_chain(act) {
+                POS_HOLD.store(hold - 1, Ordering::Relaxed);
+                unsafe {
+                    wr32(p.wrapping_add(POS_OFF), HIT_X.load(Ordering::Relaxed));
+                    wr32(p.wrapping_add(POS_OFF + 4), HIT_Y.load(Ordering::Relaxed));
+                    wr32(p.wrapping_add(POS_OFF + 8), HIT_Z.load(Ordering::Relaxed));
+                }
+            } else {
+                POS_HOLD.store(0, Ordering::Relaxed);
+            }
+        } else {
+            POS_HOLD.store(0, Ordering::Relaxed);
+        }
+    }
+
+    // 延迟恢复：只拉回受击前那一个动作
+    let pending = PENDING.load(Ordering::Relaxed);
+    if pending == 0 {
+        return;
+    }
+    PENDING.store(pending - 1, Ordering::Relaxed);
+    if pending != 1 {
+        return;
+    }
+
+    let p = CUR.load(Ordering::Relaxed);
+    if !is_prowler(p) {
+        PENDING.store(0, Ordering::Relaxed);
+        return;
+    }
+    let (ty, act) = act_of(p);
+    let target = RESTORE_ACT.load(Ordering::Relaxed);
+    if ty != TARGET_TYPE || !is_flinch(act) || !is_claw_chain(target) {
+        // 已经自然离开发硬直，或目标非法：什么也不做
+        PENDING.store(0, Ordering::Relaxed);
+        return;
+    }
+    unsafe {
+        let ok = change_action(p, TARGET_TYPE as i32, target as i32, 0);
+        dbg_log!("[sa] restore {} -> {} (change={})", act, target, ok);
+    }
+}
+
+#[forge::entry]
+fn main() {
+    let base = forge::mem::text_addr();
+    BASE.store(base, Ordering::Relaxed);
+
+    let site = base.wrapping_add(SITE_ATTACK);
+    let sig = unsafe { rd32(site) };
+    if sig != ARM_PUSH_R4_R11_LR {
+        log::info!("[sa] attack site {:#010x} sig={:#010x} NOT MATCHED, abort", site, sig);
+        return;
+    }
+    forge::install_hook!(base, on_attack_tick);
+
+    let mut hp_ok = false;
+    if ENABLE_DAMAGE_SCALE {
+        let hp_site = base.wrapping_add(SITE_HP_DELTA);
+        let hp_sig = unsafe { rd32(hp_site) };
+        if hp_sig == ARM_PUSH_R4_R7_R11_LR {
+            forge::install_hook!(base, on_hp_delta);
+            hp_ok = true;
+        } else {
+            log::info!("[sa] hp site {:#010x} sig={:#010x} NOT MATCHED, damage scale off", hp_site, hp_sig);
+        }
+    }
+
+    log::info!(
+        "[sa] prowler_sa ready base={:#010x} attack_hook=ok hp_hook={} scale={}",
+        base, hp_ok, ENABLE_DAMAGE_SCALE
+    );
+
+    if LOAD_PROBE_SPIN {
+        let mut i: u32 = 0;
+        while i < 600_000_000 {
+            unsafe { core::ptr::read_volatile(&mut i); }
+            i += 1;
+        }
+        log::info!("[sa] load probe done");
+    }
+}

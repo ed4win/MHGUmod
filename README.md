@@ -1,19 +1,74 @@
-# MHGUmod source snapshot
+# MHGUmod — 猎猫 / 随从猫 Mod 源码仓库
 
-Private source snapshot for developing and rolling back the MHGU Prowler/Palico mod work.
+Nintendo Switch 版 Monster Hunter Generations Ultimate 1.4（Title ID
+`0100770008DD8000`）的猎猫与随从猫 Mod：源码、构建配置与文档。
 
-## Contents
+本仓库**不包含**任何游戏解包数据、ARC、NSP、NRO、静态库或其他编译产物。
 
-- `plugin/`: Rust source and Cargo/Forge build configuration for the Prowler plugin.
-- `tools/`: ARC parser/writer and reproducible patch/assembly scripts.
-- `docs/`: notes for the current test package and its file-level validation.
+## 目录
 
-## Build inputs
+- `plugin/` — 猎猫插件 Rust 源码（`plugin/src/lib.rs`）与 Forge 构建配置。
+- `tools/` — ARC 读写、数值构建、独立校验、整包组装脚本。
+- `docs/` — 交付说明、构建验证记录、交接说明。
 
-This repository intentionally excludes game files and generated packages. The ARC builders expect a locally available, legally owned and accessible MHGU 1.4 resource dump at `../MHGU1.4解包`, and the Prowler build script expects the local v2 move-table baseline at `../猎猫野兽稳定版_v2`. These inputs are not distributed here.
+## 当前状态（2026-11-03）
 
-The plugin build uses the MHGU Forge toolchain and local `libmhfx.a`; compiled `.nro`/`.so` outputs are excluded.
+本仓库对应 `猎猫与随从综合测试版_20261103` 这一版测试包。构建脚本、
+校验脚本与该版包内所有文件一致；包本身不随仓库分发。
 
-## Snapshot scope
+验证层级只到 L2（文件级 + 编译级），没有模拟器或 NS 实机验证。
+凡涉及「效果」「频率」「手感」的描述都是待测试目标，不是结论。
+详见 `docs/构建与验证记录.txt`。
 
-This is a rollback/source snapshot, not a claim that every behavior is game-tested. See `docs/构建与验证.txt` for the validated file scope and outstanding in-game tests.
+关键结论：支援冷却字段位于 `spt_act_base` 记录的 **+0x0F**
+（u16 `mReuseTime`，24 字节紧凑序列化布局），此前使用的 +0x10 是把
+`mReuseTime` 高字节与 `mMissLotAdd` 拼在一起的错误读数。推导过程与
+逐条互证见 `tools/verify_spt_act_base_layout.py` 和
+`docs/构建与验证记录.txt` 第 3 节。
+
+## 构建需要的外部输入
+
+仓库有意不包含这些：
+
+- MHGU 1.4 的合法可访问解包，默认放在 `../MHGU1.4解包`
+  （可用 `MHGU_SRC_ROOT` 覆盖）。
+- MHGU Forge 工具链（`cargo forge`）、nightly gnu 工具链、
+  本地 `plugin/lib/libmhfx.a` 与 `plugin/link/switch32.ld`。
+  `libmhfx.a` 不随仓库分发，缺失时插件无法链接。
+- Forge 前置文件（`subsdk9`、`forge/` 资源），仅用于组装整包，
+  同样不随仓库分发。
+
+## 构建流程
+
+```powershell
+# 1) 猎猫 ROM 数据（输出 _work/prowler_build）
+python tools/build_prowler_comprehensive.py
+
+# 2) 随从数据：防御 x2.00 + 真·回复笛冷却单技能实验（输出 _work/palico_build）
+python tools/build_palico_defense_support.py
+
+# 3) 插件 NRO（输出到 %LOCALAPPDATA%\mhgu-prowler-sa-build\sa_gp.nro）
+pwsh tools/build_prowler_sa.ps1
+
+# 4) 独立复核：逐字节比对产物与原版 ARC
+python tools/arc_diff.py <原版.arc> <产物.arc>
+python tools/verify_spt_act_base_layout.py
+
+# 5) 组装交付目录（必须给一个全新的输出目录，脚本拒绝覆盖已有目录）
+python tools/assemble_package.py --out <新目录> --staging <NRO 目录>
+```
+
+脚本里的路径都可以用环境变量覆盖，不再写死本机绝对路径，见
+`tools/build_prowler_sa.ps1` 与 `tools/assemble_package.py` 的注释。
+
+## 回滚
+
+- 源码：`git log` 中的 `a2494dc`（Add source snapshot for MHGU mod
+  rollback）是本轮修改前的基线。
+- 数据：所有 ARC 都由原版解包重建，原版文件不会被改动，
+  重跑构建脚本即可回到上一状态。
+- 插件：从交付包删除 `romfs/nativeNX/plugins/prowler_sa.nro` 即可。
+
+## 许可
+
+见 `LICENSE`。游戏资源不在许可范围内。
