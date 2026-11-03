@@ -37,7 +37,7 @@ from arc_writer import rebuild, verify  # noqa: E402
 RESIDENT_REL = os.path.join("nativeNX", "loc", "arc", "resident.arc")
 QUEST_REL = os.path.join("nativeNX", "arc", "otomo", "otomo_quest.arc")
 SOURCE_ROOT = os.environ.get("MHGU_SRC_ROOT") or os.path.join(ROOT, "MHGU1.4解包")
-OUTPUT_ROOT = os.path.join(HERE, "palico_build")
+OUTPUT_ROOT = os.environ.get("MHGU_PALICO_OUT") or os.path.join(HERE, "palico_build")
 RESIDENT_ENTRY = r"otomo\param\airou_resident_param"
 SUPPORT_BASE_ENTRY = r"otomo\support\spt_act_base"
 SUPPORT_PREFIX = "otomo\\support\\spt_act_ot_"
@@ -63,10 +63,40 @@ SUPPORT_FIELD_WIDTH = {name: (1 if name in ("ActGroup", "Kind", "LotTimeType", "
 
 # Raw vanilla values, asserted before any write.
 BASELINE = {3: {"InitLotTime": 180, "RelotTime": 20, "ReuseTime": 240}}
-# Experiment: drive the whole timing group of one skill to the minimum.
-# If the AI never reads this table the result must be "no change"; if the
-# horn becomes much more frequent, the table is real and we bisect from here.
-FIELD_TARGETS = {3: {"InitLotTime": 1, "RelotTime": 1, "ReuseTime": 1}}
+
+# Experiment history for support action ID 3 (True Health Horn):
+#   round 1  {ReuseTime: 40}                     -> no visible change
+#   round 2  {InitLotTime: 1, RelotTime: 1,
+#             ReuseTime: 1}                      -> clearly more horns, and
+#                                                   other support moves too
+#   round 3  single-variable bisect -> {RelotTime: 1}
+# Only the fields listed here are written; every other byte of every record is
+# asserted unchanged.
+FIELD_TARGETS = {3: {"RelotTime": 1}}
+
+
+def _parse_targets(spec):
+    """"3:InitLotTime=1,RelotTime=1;2:ReuseTime=1" -> {3: {...}, 2: {...}}"""
+    targets = {}
+    for group in spec.split(";"):
+        group = group.strip()
+        if not group:
+            continue
+        ident, _, rest = group.partition(":")
+        ident = int(ident)
+        fields = {}
+        for item in rest.split(","):
+            item = item.strip()
+            if not item:
+                continue
+            name, _, value = item.partition("=")
+            fields[name.strip()] = int(value)
+        targets[ident] = fields
+    return targets
+
+
+if os.environ.get("MHGU_SUPPORT_TARGETS"):
+    FIELD_TARGETS = _parse_targets(os.environ["MHGU_SUPPORT_TARGETS"])
 
 # Deliberately off; keep the code path for later use.
 APPLY_AI_WEIGHT_BOOST = False
@@ -351,7 +381,10 @@ def main():
         "support_base_entry": SUPPORT_BASE_ENTRY,
         "support_base_entry_sha256_in": sha256(support_base_original),
         "support_base_entry_sha256_out": sha256(support_base_patched),
-        "timing_field_offsets": {name: SUPPORT_FIELDS[name] for name in sorted(FIELD_TARGETS[3])},
+        "timing_field_offsets": {
+            str(ident): {name: SUPPORT_FIELDS[name] for name in sorted(fields)}
+            for ident, fields in sorted(FIELD_TARGETS.items())
+        },
         "timing_changes": timing_changes,
         "ai_weight_boost_applied": APPLY_AI_WEIGHT_BOOST,
         "support_changes": support_changes,

@@ -39,7 +39,7 @@ def env_or(name, fallback):
     return value if value else fallback
 
 
-def build_file_table(prowler, palico, staging, vanilla, previous):
+def build_file_table(prowler, palico, staging, vanilla, previous, resident_sha):
     """destination (relative, forward slashes) -> (absolute source, sha256, note).
 
     The hashes are the contracted outputs of this build. A mismatch means a
@@ -56,8 +56,8 @@ def build_file_table(prowler, palico, staging, vanilla, previous):
          "动作派生恢复原版，仅收刀特殊攻击键 -> 回家玉(85)"),
         ("romfs/nativeNX/loc/arc/resident.arc",
          os.path.join(palico, "nativeNX", "loc", "arc", "resident.arc"),
-         "732337696302360f69eb0d886f5bc67e5240cf38f36fc7f96466430ff8630fe6",
-         "随从倾向基础防御 x2.00 + 真·回复笛时间字段极值实验（init/relot/reuse = 1）"),
+         resident_sha,
+         "随从倾向基础防御 x2.00 + 支援时间字段实验（哈希由 --expect-resident 锁定）"),
         ("romfs/nativeNX/arc/otomo/otomo_quest.arc",
          os.path.join(vanilla, "nativeNX", "arc", "otomo", "otomo_quest.arc"),
          "c9f060124b6c1f4c41cb358328fb2558292609caf3e824903a1b85468a441a28",
@@ -122,9 +122,14 @@ def main():
                         default=env_or("MHGU_PREVIOUS_PKG", os.path.join(REPO, "猎猫与随从综合测试版")))
     parser.add_argument("--docs",
                         default=env_or("MHGU_DOCS_DIR", os.path.join(DEFAULT_WORK, "docs_v2")))
+    parser.add_argument("--expect-resident",
+                        default=os.environ.get("MHGU_EXPECT_RESIDENT"),
+                        help="sha256 of the resident.arc that this package must contain")
     args = parser.parse_args()
     if not args.out:
         parser.error("--out (or MHGU_OUT) is required")
+    if not args.expect_resident:
+        parser.error("--expect-resident (or MHGU_EXPECT_RESIDENT) is required")
 
     out = os.path.abspath(args.out)
     if os.path.exists(out):
@@ -132,7 +137,7 @@ def main():
 
     files = build_file_table(os.path.abspath(args.prowler_build), os.path.abspath(args.palico_build),
                              os.path.abspath(args.staging), os.path.abspath(args.vanilla),
-                             os.path.abspath(args.previous))
+                             os.path.abspath(args.previous), args.expect_resident.lower())
 
     seen = set()
     for dest, src, expect, _note in files:
