@@ -26,3 +26,6 @@ __pycache__/
 *.log
 *.tmp
 *.bak
+
+# Reference test logs kept as documentation (see docs/支援技能冷却实测档案.md)
+!docs/测试日志/*.log

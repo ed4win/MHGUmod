@@ -1,0 +1,449 @@
+[DEBUG] Forge hardware source build 1.5.1-gbbc540f
+[INFO] [forge] Loading plugins...
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/attack_damage_display.nro image=0x5a06d000 size=0x16000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/attack_damage_display.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/mhgu_steal.nro image=0x5a086000 size=0x5000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/mhgu_steal.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/prowler_sa.nro image=0x5a08d000 size=0x6000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/prowler_sa.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/prowler_steal.nro image=0x5a093000 size=0x5000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/prowler_steal.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/target_health_display.nro image=0x5a098000 size=0x19000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/target_health_display.nro rc=0x00000000 module=0 description=0
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/attack_damage_display.nro object=0x9883115 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/attack_damage_display.nro
+[INFO] MHGU save: /attack_damage_display.ini: loaded
+[INFO] mhgu-attack-damage-display v0.5: local attack damage, main=0x04604000
+[DEBUG] Plugin ready: app:/nativeNX/plugins/attack_damage_display.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/mhgu_steal.nro object=0x30e8b014 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/mhgu_steal.nro
+[INFO] [steal] init base=0x04604000 gate=0x059f5f40 cave=0x059f5fb8 flag=0x30e8b008
+[DEBUG] Plugin ready: app:/nativeNX/plugins/mhgu_steal.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/prowler_sa.nro object=0x4dc93058 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/prowler_sa.nro
+[INFO] [sa] prowler_sa ready base=0x04604000 attack_hook=ok hp_hook=true scale=true heal_log=true
+[DEBUG] Plugin ready: app:/nativeNX/plugins/prowler_sa.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/prowler_steal.nro object=0xec898048 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/prowler_steal.nro
+[INFO] [ps] precise lifesteal v2 ready base=0x04604000 (hold L+R+ZL, tap B)
+[DEBUG] Plugin ready: app:/nativeNX/plugins/prowler_steal.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/target_health_display.nro object=0x2b2b10c8 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/target_health_display.nro
+[INFO] MHGU save: /target_health_display.ini: loaded
+[INFO] mhgu-target-health-display v0.4: main=0x04604000
+[DEBUG] Plugin ready: app:/nativeNX/plugins/target_health_display.nro
+[DEBUG] Plugin loading finished: 5 active, 0 failed
+[INFO] Shader loaded (Size: 6984)
+[WARN] Patched shader control version 1.16 -> 1.14 at +0x8
+[WARN] Patched shader control version 1.16 -> 1.14 at +0x8
+[INFO] Shader bin: api=17.22 gpuCode=1.16 pkg=92 | driver accepts gpuCode major[1..1] minor[5..14]
+[ERROR] Shader gpuCode 1.16 is outside the driver's accepted range (major[1..1] minor[5..14])
+[INFO] Graphics Initialized
+[INFO] [steal] ready, default OFF (L+R+ZL+ZR toggle)
+[INFO] [heal] n=0 t=6306 dt=6306 d=+1 hp=132/150 vt=0x17515ec
+[INFO] [sa] damage -18 -> -12 (70%)
+[INFO] [heal] n=1 t=6366 dt=60 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=2 t=6426 dt=60 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=3 t=6486 dt=60 d=+1 hp=123/150 vt=0x17515ec
+[INFO] [heal] n=4 t=6546 dt=60 d=+1 hp=124/150 vt=0x17515ec
+[INFO] [heal] n=5 t=6606 dt=60 d=+1 hp=125/150 vt=0x17515ec
+[INFO] [heal] n=6 t=6666 dt=60 d=+1 hp=126/150 vt=0x17515ec
+[INFO] [heal] n=7 t=7386 dt=720 d=+1 hp=108/150 vt=0x17515ec
+[INFO] [heal] n=8 t=7446 dt=60 d=+1 hp=109/150 vt=0x17515ec
+[INFO] [heal] n=9 t=7506 dt=60 d=+1 hp=110/150 vt=0x17515ec
+[INFO] [heal] n=10 t=7566 dt=60 d=+1 hp=111/150 vt=0x17515ec
+[INFO] [heal] n=11 t=7626 dt=60 d=+1 hp=112/150 vt=0x17515ec
+[INFO] [heal] n=12 t=7650 dt=24 d=+1 hp=113/150 vt=0x17515ec
+[INFO] [heal] n=13 t=7680 dt=30 d=+1 hp=114/150 vt=0x17515ec
+[INFO] [heal] n=14 t=7686 dt=6 d=+1 hp=115/150 vt=0x17515ec
+[INFO] [heal] n=15 t=7710 dt=24 d=+1 hp=116/150 vt=0x17515ec
+[INFO] [heal] n=16 t=7740 dt=30 d=+1 hp=117/150 vt=0x17515ec
+[INFO] [heal] n=17 t=7770 dt=30 d=+1 hp=118/150 vt=0x17515ec
+[INFO] [heal] n=18 t=7800 dt=30 d=+1 hp=119/150 vt=0x17515ec
+[INFO] [heal] n=19 t=7830 dt=30 d=+1 hp=120/150 vt=0x17515ec
+[INFO] [heal] n=20 t=7859 dt=29 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=21 t=7889 dt=30 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=22 t=7919 dt=30 d=+1 hp=123/150 vt=0x17515ec
+[INFO] [heal] n=23 t=7949 dt=30 d=+1 hp=124/150 vt=0x17515ec
+[INFO] [heal] n=24 t=7979 dt=30 d=+1 hp=125/150 vt=0x17515ec
+[INFO] [heal] n=25 t=8009 dt=30 d=+1 hp=126/150 vt=0x17515ec
+[INFO] [heal] n=26 t=8039 dt=30 d=+1 hp=127/150 vt=0x17515ec
+[INFO] [heal] n=27 t=8069 dt=30 d=+1 hp=128/150 vt=0x17515ec
+[INFO] [heal] n=28 t=8099 dt=30 d=+1 hp=129/150 vt=0x17515ec
+[INFO] [heal] n=29 t=8129 dt=30 d=+1 hp=130/150 vt=0x17515ec
+[INFO] [heal] n=30 t=8159 dt=30 d=+1 hp=131/150 vt=0x17515ec
+[INFO] [heal] n=31 t=8189 dt=30 d=+1 hp=132/150 vt=0x17515ec
+[INFO] [heal] n=32 t=8219 dt=30 d=+1 hp=133/150 vt=0x17515ec
+[INFO] [heal] n=33 t=8249 dt=30 d=+1 hp=134/150 vt=0x17515ec
+[INFO] [heal] n=34 t=8279 dt=30 d=+1 hp=114/150 vt=0x17515ec
+[INFO] [heal] n=35 t=8285 dt=6 d=+1 hp=115/150 vt=0x17515ec
+[INFO] [heal] n=36 t=8309 dt=24 d=+1 hp=116/150 vt=0x17515ec
+[INFO] [heal] n=37 t=8339 dt=30 d=+1 hp=117/150 vt=0x17515ec
+[INFO] [heal] n=38 t=8345 dt=6 d=+1 hp=118/150 vt=0x17515ec
+[INFO] [heal] n=39 t=8369 dt=24 d=+1 hp=119/150 vt=0x17515ec
+[INFO] [heal] n=40 t=8399 dt=30 d=+1 hp=120/150 vt=0x17515ec
+[INFO] [heal] n=41 t=8405 dt=6 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=42 t=8429 dt=24 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=43 t=8459 dt=30 d=+1 hp=123/150 vt=0x17515ec
+[INFO] [heal] n=44 t=8489 dt=30 d=+1 hp=124/150 vt=0x17515ec
+[INFO] [heal] n=45 t=8519 dt=30 d=+1 hp=125/150 vt=0x17515ec
+[INFO] [heal] n=46 t=8549 dt=30 d=+1 hp=126/150 vt=0x17515ec
+[INFO] [heal] n=47 t=8579 dt=30 d=+1 hp=127/150 vt=0x17515ec
+[INFO] [heal] n=48 t=8609 dt=30 d=+1 hp=128/150 vt=0x17515ec
+[INFO] [heal] n=49 t=8639 dt=30 d=+1 hp=129/150 vt=0x17515ec
+[INFO] [heal] n=50 t=8669 dt=30 d=+1 hp=130/150 vt=0x17515ec
+[INFO] [heal] n=51 t=8699 dt=30 d=+1 hp=131/150 vt=0x17515ec
+[INFO] [heal] n=52 t=8729 dt=30 d=+1 hp=132/150 vt=0x17515ec
+[INFO] [heal] n=53 t=8759 dt=30 d=+1 hp=133/150 vt=0x17515ec
+[INFO] [heal] n=54 t=8789 dt=30 d=+1 hp=134/150 vt=0x17515ec
+[INFO] [heal] n=55 t=8819 dt=30 d=+1 hp=135/150 vt=0x17515ec
+[INFO] [heal] n=56 t=8849 dt=30 d=+1 hp=136/150 vt=0x17515ec
+[INFO] [heal] n=57 t=8879 dt=30 d=+1 hp=137/150 vt=0x17515ec
+[INFO] [heal] n=58 t=8909 dt=30 d=+1 hp=138/150 vt=0x17515ec
+[INFO] [heal] n=59 t=8939 dt=30 d=+1 hp=139/150 vt=0x17515ec
+[INFO] [heal] n=60 t=8969 dt=30 d=+1 hp=140/150 vt=0x17515ec
+[INFO] [heal] n=61 t=8999 dt=30 d=+1 hp=141/150 vt=0x17515ec
+[INFO] [heal] n=62 t=9029 dt=30 d=+1 hp=142/150 vt=0x17515ec
+[INFO] [heal] n=63 t=9059 dt=30 d=+1 hp=143/150 vt=0x17515ec
+[INFO] [heal] n=64 t=9089 dt=30 d=+1 hp=144/150 vt=0x17515ec
+[INFO] [heal] n=65 t=9119 dt=30 d=+1 hp=145/150 vt=0x17515ec
+[INFO] [heal] n=66 t=9149 dt=30 d=+1 hp=146/150 vt=0x17515ec
+[INFO] [sa] damage -7 -> -4 (70%)
+[INFO] [heal] n=67 t=9545 dt=396 d=+1 hp=143/150 vt=0x17515ec
+[INFO] [heal] n=68 t=9605 dt=60 d=+1 hp=144/150 vt=0x17515ec
+[INFO] [heal] n=69 t=11007 dt=1402 d=+1 hp=109/150 vt=0x17515ec
+[INFO] [heal] n=70 t=11067 dt=60 d=+1 hp=110/150 vt=0x17515ec
+[INFO] [heal] n=71 t=11127 dt=60 d=+1 hp=111/150 vt=0x17515ec
+[INFO] [heal] n=72 t=11252 dt=125 d=+1 hp=70/150 vt=0x17515ec
+[INFO] [heal] n=73 t=11312 dt=60 d=+1 hp=71/150 vt=0x17515ec
+[INFO] [heal] n=74 t=11372 dt=60 d=+1 hp=72/150 vt=0x17515ec
+[INFO] [heal] n=75 t=11432 dt=60 d=+1 hp=73/150 vt=0x17515ec
+[INFO] [heal] n=76 t=11492 dt=60 d=+1 hp=74/150 vt=0x17515ec
+[INFO] [heal] n=77 t=11552 dt=60 d=+1 hp=75/150 vt=0x17515ec
+[INFO] [heal] n=78 t=11612 dt=60 d=+1 hp=76/150 vt=0x17515ec
+[INFO] [heal] n=79 t=11672 dt=60 d=+1 hp=77/150 vt=0x17515ec
+[INFO] [heal] n=80 t=11681 dt=9 d=+50 hp=127/150 vt=0x17515ec
+[INFO] [heal] n=81 t=11980 dt=299 d=+1 hp=99/150 vt=0x17515ec
+[INFO] [heal] n=82 t=12040 dt=60 d=+1 hp=100/150 vt=0x17515ec
+[INFO] [heal] n=83 t=12100 dt=60 d=+1 hp=101/150 vt=0x17515ec
+[INFO] [sa] damage -23 -> -13 (60%)
+[INFO] [sa] claw 102 hit -> flinch 25, restore in 3f
+[INFO] [heal] n=84 t=12183 dt=83 d=+50 hp=138/150 vt=0x17515ec
+[INFO] [heal] n=85 t=12348 dt=165 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=86 t=12533 dt=185 d=+1 hp=68/150 vt=0x17515ec
+[INFO] [heal] n=87 t=12593 dt=60 d=+1 hp=69/150 vt=0x17515ec
+[INFO] [heal] n=88 t=12653 dt=60 d=+1 hp=70/150 vt=0x17515ec
+[INFO] [heal] n=89 t=12713 dt=60 d=+1 hp=71/150 vt=0x17515ec
+[INFO] [heal] n=90 t=12773 dt=60 d=+1 hp=72/150 vt=0x17515ec
+[INFO] [heal] n=91 t=12833 dt=60 d=+1 hp=73/150 vt=0x17515ec
+[INFO] [heal] n=92 t=12893 dt=60 d=+1 hp=74/150 vt=0x17515ec
+[INFO] [heal] n=93 t=12953 dt=60 d=+1 hp=75/150 vt=0x17515ec
+[INFO] [heal] n=94 t=13013 dt=60 d=+1 hp=76/150 vt=0x17515ec
+[INFO] [heal] n=95 t=13086 dt=73 d=+1 hp=71/150 vt=0x17515ec
+[INFO] [heal] n=96 t=13146 dt=60 d=+1 hp=72/150 vt=0x17515ec
+[INFO] [heal] n=97 t=13206 dt=60 d=+1 hp=73/150 vt=0x17515ec
+[INFO] [sa] damage -16 -> -9 (60%)
+[INFO] [heal] n=98 t=14166 dt=960 d=+1 hp=65/150 vt=0x17515ec
+[INFO] [heal] n=99 t=14226 dt=60 d=+1 hp=66/150 vt=0x17515ec
+[INFO] [heal] n=100 t=14286 dt=60 d=+1 hp=67/150 vt=0x17515ec
+[INFO] [heal] n=101 t=14346 dt=60 d=+1 hp=68/150 vt=0x17515ec
+[INFO] [heal] n=102 t=14706 dt=360 d=+1 hp=42/150 vt=0x17515ec
+[INFO] [sa] damage -55 -> -38 (70%)
+[INFO] [sa] claw 69 hit -> flinch 25, restore in 3f
+[INFO] [heal] n=103 t=14816 dt=110 d=+1 hp=5/150 vt=0x17515ec
+[INFO] [heal] n=104 t=14876 dt=60 d=+1 hp=6/150 vt=0x17515ec
+[INFO] [heal] n=105 t=14936 dt=60 d=+1 hp=7/150 vt=0x17515ec
+[INFO] [heal] n=106 t=14996 dt=60 d=+1 hp=8/150 vt=0x17515ec
+[INFO] [sa] damage -27 -> -18 (70%)
+[INFO] [sa] claw 69 hit -> flinch 5, restore in 3f
+[INFO] [heal] n=107 t=15375 dt=379 d=+80 hp=80/150 vt=0x17515ec
+[INFO] [heal] n=108 t=16144 dt=769 d=+1 hp=58/150 vt=0x17515ec
+[INFO] [heal] n=109 t=16204 dt=60 d=+1 hp=59/150 vt=0x17515ec
+[INFO] [heal] n=110 t=16264 dt=60 d=+1 hp=60/150 vt=0x17515ec
+[INFO] [heal] n=111 t=16324 dt=60 d=+1 hp=61/150 vt=0x17515ec
+[INFO] [heal] n=112 t=16384 dt=60 d=+1 hp=62/150 vt=0x17515ec
+[INFO] [heal] n=113 t=16444 dt=60 d=+1 hp=63/150 vt=0x17515ec
+[INFO] [heal] n=114 t=16504 dt=60 d=+1 hp=64/150 vt=0x17515ec
+[INFO] [heal] n=115 t=16564 dt=60 d=+1 hp=65/150 vt=0x17515ec
+[INFO] [heal] n=116 t=16624 dt=60 d=+1 hp=66/150 vt=0x17515ec
+[INFO] [heal] n=117 t=16684 dt=60 d=+1 hp=67/150 vt=0x17515ec
+[INFO] [heal] n=118 t=16744 dt=60 d=+1 hp=68/150 vt=0x17515ec
+[INFO] [heal] n=119 t=17777 dt=1033 d=+1 hp=52/150 vt=0x17515ec
+[INFO] [heal] n=120 t=17797 dt=20 d=+1 hp=53/150 vt=0x17515ec
+[INFO] [heal] n=121 t=17827 dt=30 d=+1 hp=54/150 vt=0x17515ec
+[INFO] [heal] n=122 t=17837 dt=10 d=+1 hp=55/150 vt=0x17515ec
+[INFO] [heal] n=123 t=17857 dt=20 d=+1 hp=56/150 vt=0x17515ec
+[INFO] [heal] n=124 t=17887 dt=30 d=+1 hp=57/150 vt=0x17515ec
+[INFO] [heal] n=125 t=17897 dt=10 d=+1 hp=58/150 vt=0x17515ec
+[INFO] [heal] n=126 t=17917 dt=20 d=+1 hp=59/150 vt=0x17515ec
+[INFO] [heal] n=127 t=17947 dt=30 d=+1 hp=60/150 vt=0x17515ec
+[INFO] [heal] n=128 t=17977 dt=30 d=+1 hp=61/150 vt=0x17515ec
+[INFO] [heal] n=129 t=18007 dt=30 d=+1 hp=62/150 vt=0x17515ec
+[INFO] [heal] n=130 t=18037 dt=30 d=+1 hp=63/150 vt=0x17515ec
+[INFO] [heal] n=131 t=18067 dt=30 d=+1 hp=64/150 vt=0x17515ec
+[INFO] [sa] damage -14 -> -9 (70%)
+[INFO] [heal] n=132 t=18097 dt=30 d=+1 hp=56/150 vt=0x17515ec
+[INFO] [heal] n=133 t=18127 dt=30 d=+1 hp=57/150 vt=0x17515ec
+[INFO] [sa] damage -33 -> -19 (60%)
+[INFO] [sa] claw 102 hit -> flinch 36, restore in 3f
+[INFO] [heal] n=134 t=18214 dt=87 d=+1 hp=39/150 vt=0x17515ec
+[INFO] [heal] n=135 t=18234 dt=20 d=+1 hp=40/150 vt=0x17515ec
+[INFO] [heal] n=136 t=18264 dt=30 d=+1 hp=41/150 vt=0x17515ec
+[INFO] [heal] n=137 t=18274 dt=10 d=+1 hp=42/150 vt=0x17515ec
+[INFO] [heal] n=138 t=18294 dt=20 d=+1 hp=43/150 vt=0x17515ec
+[INFO] [heal] n=139 t=18324 dt=30 d=+1 hp=44/150 vt=0x17515ec
+[INFO] [heal] n=140 t=18334 dt=10 d=+1 hp=45/150 vt=0x17515ec
+[INFO] [heal] n=141 t=18354 dt=20 d=+1 hp=29/150 vt=0x17515ec
+[INFO] [heal] n=142 t=18384 dt=30 d=+1 hp=30/150 vt=0x17515ec
+[INFO] [heal] n=143 t=18394 dt=10 d=+1 hp=31/150 vt=0x17515ec
+[INFO] [heal] n=144 t=18414 dt=20 d=+1 hp=32/150 vt=0x17515ec
+[INFO] [heal] n=145 t=18444 dt=30 d=+1 hp=33/150 vt=0x17515ec
+[INFO] [heal] n=146 t=18454 dt=10 d=+1 hp=34/150 vt=0x17515ec
+[INFO] [heal] n=147 t=18474 dt=20 d=+1 hp=35/150 vt=0x17515ec
+[INFO] [heal] n=148 t=18504 dt=30 d=+1 hp=36/150 vt=0x17515ec
+[INFO] [heal] n=149 t=18534 dt=30 d=+1 hp=37/150 vt=0x17515ec
+[INFO] [heal] n=150 t=18564 dt=30 d=+1 hp=38/150 vt=0x17515ec
+[INFO] [heal] n=151 t=18594 dt=30 d=+1 hp=39/150 vt=0x17515ec
+[INFO] [heal] n=152 t=18624 dt=30 d=+1 hp=40/150 vt=0x17515ec
+[INFO] [heal] n=153 t=18654 dt=30 d=+1 hp=41/150 vt=0x17515ec
+[INFO] [heal] n=154 t=18684 dt=30 d=+1 hp=42/150 vt=0x17515ec
+[INFO] [heal] n=155 t=18714 dt=30 d=+1 hp=43/150 vt=0x17515ec
+[INFO] [heal] n=156 t=18744 dt=30 d=+1 hp=44/150 vt=0x17515ec
+[INFO] [heal] n=157 t=18774 dt=30 d=+1 hp=45/150 vt=0x17515ec
+[INFO] [heal] n=158 t=18872 dt=98 d=+1 hp=4/150 vt=0x17515ec
+[INFO] [heal] n=159 t=18882 dt=10 d=+1 hp=5/150 vt=0x17515ec
+[INFO] [heal] n=160 t=18902 dt=20 d=+1 hp=6/150 vt=0x17515ec
+[INFO] [heal] n=161 t=18932 dt=30 d=+1 hp=7/150 vt=0x17515ec
+[INFO] [heal] n=162 t=18942 dt=10 d=+1 hp=8/150 vt=0x17515ec
+[INFO] [heal] n=163 t=18962 dt=20 d=+1 hp=9/150 vt=0x17515ec
+[INFO] [heal] n=164 t=18992 dt=30 d=+1 hp=10/150 vt=0x17515ec
+[INFO] [heal] n=165 t=19002 dt=10 d=+1 hp=11/150 vt=0x17515ec
+[INFO] [heal] n=166 t=19022 dt=20 d=+1 hp=12/150 vt=0x17515ec
+[INFO] [sa] damage -35 -> -21 (60%)
+[INFO] [sa] claw 102 hit -> flinch 4, restore in 3f
+[INFO] [heal] n=167 t=19314 dt=292 d=+80 hp=80/150 vt=0x17515ec
+[INFO] [heal] n=168 t=19495 dt=181 d=+50 hp=130/150 vt=0x17515ec
+[INFO] [heal] n=169 t=19530 dt=35 d=+1 hp=110/150 vt=0x17515ec
+[INFO] [heal] n=170 t=19590 dt=60 d=+1 hp=111/150 vt=0x17515ec
+[INFO] [heal] n=171 t=19650 dt=60 d=+1 hp=112/150 vt=0x17515ec
+[INFO] [heal] n=172 t=19710 dt=60 d=+1 hp=113/150 vt=0x17515ec
+[INFO] [heal] n=173 t=19770 dt=60 d=+1 hp=114/150 vt=0x17515ec
+[INFO] [heal] n=174 t=19830 dt=60 d=+1 hp=115/150 vt=0x17515ec
+[INFO] [heal] n=175 t=19890 dt=60 d=+1 hp=116/150 vt=0x17515ec
+[INFO] [heal] n=176 t=19950 dt=60 d=+1 hp=117/150 vt=0x17515ec
+[INFO] [sa] damage -27 -> -18 (70%)
+[INFO] [heal] n=177 t=20010 dt=60 d=+1 hp=100/150 vt=0x17515ec
+[INFO] [sa] damage -19 -> -11 (60%)
+[INFO] [heal] n=178 t=20070 dt=60 d=+1 hp=90/150 vt=0x17515ec
+[INFO] [heal] n=179 t=20130 dt=60 d=+1 hp=91/150 vt=0x17515ec
+[INFO] [heal] n=180 t=20190 dt=60 d=+1 hp=92/150 vt=0x17515ec
+[INFO] [heal] n=181 t=20250 dt=60 d=+1 hp=93/150 vt=0x17515ec
+[INFO] [heal] n=182 t=20310 dt=60 d=+1 hp=94/150 vt=0x17515ec
+[INFO] [heal] n=183 t=21518 dt=1208 d=+1 hp=65/150 vt=0x17515ec
+[INFO] [heal] n=184 t=21578 dt=60 d=+1 hp=66/150 vt=0x17515ec
+[INFO] [heal] n=185 t=21638 dt=60 d=+1 hp=67/150 vt=0x17515ec
+[INFO] [heal] n=186 t=21698 dt=60 d=+1 hp=68/150 vt=0x17515ec
+[INFO] [heal] n=187 t=21743 dt=45 d=+50 hp=118/150 vt=0x17515ec
+[INFO] [heal] n=188 t=21998 dt=255 d=+1 hp=100/150 vt=0x17515ec
+[INFO] [heal] n=189 t=22071 dt=73 d=+1 hp=86/150 vt=0x17515ec
+[INFO] [heal] n=190 t=22199 dt=128 d=+1 hp=41/150 vt=0x17515ec
+[INFO] [heal] n=191 t=22259 dt=60 d=+1 hp=42/150 vt=0x17515ec
+[INFO] [heal] n=192 t=22319 dt=60 d=+1 hp=43/150 vt=0x17515ec
+[INFO] [heal] n=193 t=22379 dt=60 d=+1 hp=44/150 vt=0x17515ec
+[INFO] [heal] n=194 t=22439 dt=60 d=+1 hp=45/150 vt=0x17515ec
+[INFO] [heal] n=195 t=22499 dt=60 d=+1 hp=46/150 vt=0x17515ec
+[INFO] [heal] n=196 t=22559 dt=60 d=+1 hp=47/150 vt=0x17515ec
+[INFO] [heal] n=197 t=22619 dt=60 d=+1 hp=48/150 vt=0x17515ec
+[INFO] [heal] n=198 t=22679 dt=60 d=+1 hp=49/150 vt=0x17515ec
+[INFO] [heal] n=199 t=22703 dt=24 d=+1 hp=50/150 vt=0x17515ec
+[INFO] [heal] n=200 t=22733 dt=30 d=+1 hp=51/150 vt=0x17515ec
+[INFO] [heal] n=201 t=22739 dt=6 d=+1 hp=52/150 vt=0x17515ec
+[INFO] [heal] n=202 t=22763 dt=24 d=+1 hp=53/150 vt=0x17515ec
+[INFO] [heal] n=203 t=22793 dt=30 d=+1 hp=54/150 vt=0x17515ec
+[INFO] [heal] n=204 t=22799 dt=6 d=+1 hp=55/150 vt=0x17515ec
+[INFO] [heal] n=205 t=22823 dt=24 d=+1 hp=56/150 vt=0x17515ec
+[INFO] [heal] n=206 t=22853 dt=30 d=+1 hp=57/150 vt=0x17515ec
+[INFO] [heal] n=207 t=22859 dt=6 d=+1 hp=58/150 vt=0x17515ec
+[INFO] [heal] n=208 t=22883 dt=24 d=+1 hp=59/150 vt=0x17515ec
+[INFO] [heal] n=209 t=22913 dt=30 d=+1 hp=60/150 vt=0x17515ec
+[INFO] [heal] n=210 t=22919 dt=6 d=+1 hp=61/150 vt=0x17515ec
+[INFO] [heal] n=211 t=22943 dt=24 d=+1 hp=62/150 vt=0x17515ec
+[INFO] [heal] n=212 t=22973 dt=30 d=+1 hp=63/150 vt=0x17515ec
+[INFO] [heal] n=213 t=23057 dt=84 d=+1 hp=18/150 vt=0x17515ec
+[INFO] [heal] n=214 t=23087 dt=30 d=+1 hp=19/150 vt=0x17515ec
+[INFO] [heal] n=215 t=23093 dt=6 d=+1 hp=20/150 vt=0x17515ec
+[INFO] [heal] n=216 t=23117 dt=24 d=+1 hp=21/150 vt=0x17515ec
+[INFO] [heal] n=217 t=23147 dt=30 d=+1 hp=22/150 vt=0x17515ec
+[INFO] [heal] n=218 t=23153 dt=6 d=+1 hp=23/150 vt=0x17515ec
+[INFO] [heal] n=219 t=23177 dt=24 d=+1 hp=24/150 vt=0x17515ec
+[INFO] [heal] n=220 t=23220 dt=43 d=+1 hp=6/150 vt=0x17515ec
+[INFO] [heal] n=221 t=23226 dt=6 d=+1 hp=7/150 vt=0x17515ec
+[INFO] [heal] n=222 t=23250 dt=24 d=+1 hp=8/150 vt=0x17515ec
+[INFO] [heal] n=223 t=23280 dt=30 d=+1 hp=9/150 vt=0x17515ec
+[INFO] [heal] n=224 t=23286 dt=6 d=+1 hp=10/150 vt=0x17515ec
+[INFO] [heal] n=225 t=23310 dt=24 d=+1 hp=11/150 vt=0x17515ec
+[INFO] [heal] n=226 t=23340 dt=30 d=+1 hp=12/150 vt=0x17515ec
+[INFO] [heal] n=227 t=23346 dt=6 d=+1 hp=13/150 vt=0x17515ec
+[INFO] [heal] n=228 t=23370 dt=24 d=+1 hp=14/150 vt=0x17515ec
+[INFO] [heal] n=229 t=23400 dt=30 d=+1 hp=15/150 vt=0x17515ec
+[INFO] [heal] n=230 t=23430 dt=30 d=+1 hp=16/150 vt=0x17515ec
+[INFO] [heal] n=231 t=23460 dt=30 d=+1 hp=17/150 vt=0x17515ec
+[INFO] [heal] n=232 t=23490 dt=30 d=+1 hp=18/150 vt=0x17515ec
+[INFO] [heal] n=233 t=23520 dt=30 d=+1 hp=19/150 vt=0x17515ec
+[INFO] [heal] n=234 t=23550 dt=30 d=+1 hp=20/150 vt=0x17515ec
+[INFO] [heal] n=235 t=23580 dt=30 d=+1 hp=21/150 vt=0x17515ec
+[INFO] [heal] n=236 t=23610 dt=30 d=+1 hp=22/150 vt=0x17515ec
+[INFO] [heal] n=237 t=23640 dt=30 d=+1 hp=23/150 vt=0x17515ec
+[INFO] [heal] n=238 t=23670 dt=30 d=+1 hp=24/150 vt=0x17515ec
+[INFO] [heal] n=239 t=23700 dt=30 d=+1 hp=25/150 vt=0x17515ec
+[INFO] [heal] n=240 t=23730 dt=30 d=+1 hp=26/150 vt=0x17515ec
+[INFO] [heal] n=241 t=23760 dt=30 d=+1 hp=27/150 vt=0x17515ec
+[INFO] [heal] n=242 t=23790 dt=30 d=+1 hp=28/150 vt=0x17515ec
+[INFO] [heal] n=243 t=23820 dt=30 d=+1 hp=29/150 vt=0x17515ec
+[INFO] [heal] n=244 t=23850 dt=30 d=+1 hp=30/150 vt=0x17515ec
+[INFO] [heal] n=245 t=23880 dt=30 d=+1 hp=31/150 vt=0x17515ec
+[INFO] [heal] n=246 t=23910 dt=30 d=+1 hp=32/150 vt=0x17515ec
+[INFO] [heal] n=247 t=23940 dt=30 d=+1 hp=33/150 vt=0x17515ec
+[INFO] [heal] n=248 t=27011 dt=3071 d=+1 hp=122/140 vt=0x17515ec
+[INFO] [heal] n=249 t=27071 dt=60 d=+1 hp=123/140 vt=0x17515ec
+[INFO] [heal] n=250 t=27131 dt=60 d=+1 hp=124/140 vt=0x17515ec
+[INFO] [heal] n=251 t=27191 dt=60 d=+1 hp=125/140 vt=0x17515ec
+[INFO] [heal] n=252 t=27251 dt=60 d=+1 hp=126/140 vt=0x17515ec
+[INFO] [heal] n=253 t=27311 dt=60 d=+1 hp=127/140 vt=0x17515ec
+[INFO] [heal] n=254 t=27371 dt=60 d=+1 hp=128/140 vt=0x17515ec
+[INFO] [heal] n=255 t=27431 dt=60 d=+1 hp=129/140 vt=0x17515ec
+[INFO] [heal] n=256 t=27491 dt=60 d=+1 hp=130/140 vt=0x17515ec
+[INFO] [sa] damage -18 -> -12 (70%)
+[INFO] [heal] n=257 t=27731 dt=240 d=+1 hp=119/140 vt=0x17515ec
+[INFO] [heal] n=258 t=27791 dt=60 d=+1 hp=120/140 vt=0x17515ec
+[INFO] [heal] n=259 t=27851 dt=60 d=+1 hp=121/140 vt=0x17515ec
+[INFO] [heal] n=260 t=27911 dt=60 d=+1 hp=122/140 vt=0x17515ec
+[INFO] [heal] n=261 t=27971 dt=60 d=+1 hp=123/140 vt=0x17515ec
+[INFO] [heal] n=262 t=28031 dt=60 d=+1 hp=124/140 vt=0x17515ec
+[INFO] [heal] n=263 t=30499 dt=2468 d=+1 hp=83/140 vt=0x17515ec
+[INFO] [heal] n=264 t=30559 dt=60 d=+1 hp=84/140 vt=0x17515ec
+[INFO] [heal] n=265 t=30619 dt=60 d=+1 hp=85/140 vt=0x17515ec
+[INFO] [heal] n=266 t=30679 dt=60 d=+1 hp=86/140 vt=0x17515ec
+[INFO] [heal] n=267 t=30739 dt=60 d=+1 hp=87/140 vt=0x17515ec
+[INFO] [heal] n=268 t=30799 dt=60 d=+1 hp=88/140 vt=0x17515ec
+[INFO] [heal] n=269 t=30859 dt=60 d=+1 hp=89/140 vt=0x17515ec
+[INFO] [heal] n=270 t=30919 dt=60 d=+1 hp=90/140 vt=0x17515ec
+[INFO] [heal] n=271 t=30954 dt=35 d=+1 hp=91/140 vt=0x17515ec
+[INFO] [heal] n=272 t=30979 dt=25 d=+1 hp=92/140 vt=0x17515ec
+[INFO] [heal] n=273 t=30984 dt=5 d=+1 hp=93/140 vt=0x17515ec
+[INFO] [heal] n=274 t=31014 dt=30 d=+1 hp=94/140 vt=0x17515ec
+[INFO] [heal] n=275 t=31039 dt=25 d=+1 hp=95/140 vt=0x17515ec
+[INFO] [heal] n=276 t=31044 dt=5 d=+1 hp=96/140 vt=0x17515ec
+[INFO] [heal] n=277 t=31074 dt=30 d=+1 hp=97/140 vt=0x17515ec
+[INFO] [heal] n=278 t=31099 dt=25 d=+1 hp=98/140 vt=0x17515ec
+[INFO] [heal] n=279 t=31104 dt=5 d=+1 hp=99/140 vt=0x17515ec
+[INFO] [heal] n=280 t=31134 dt=30 d=+1 hp=100/140 vt=0x17515ec
+[INFO] [heal] n=281 t=31159 dt=25 d=+1 hp=101/140 vt=0x17515ec
+[INFO] [heal] n=282 t=31164 dt=5 d=+1 hp=102/140 vt=0x17515ec
+[INFO] [heal] n=283 t=31194 dt=30 d=+1 hp=103/140 vt=0x17515ec
+[INFO] [heal] n=284 t=31219 dt=25 d=+1 hp=93/140 vt=0x17515ec
+[INFO] [heal] n=285 t=31224 dt=5 d=+1 hp=94/140 vt=0x17515ec
+[INFO] [heal] n=286 t=31254 dt=30 d=+1 hp=95/140 vt=0x17515ec
+[INFO] [heal] n=287 t=31279 dt=25 d=+1 hp=96/140 vt=0x17515ec
+[INFO] [heal] n=288 t=31284 dt=5 d=+1 hp=97/140 vt=0x17515ec
+[INFO] [heal] n=289 t=31314 dt=30 d=+1 hp=98/140 vt=0x17515ec
+[INFO] [heal] n=290 t=31344 dt=30 d=+1 hp=99/140 vt=0x17515ec
+[INFO] [heal] n=291 t=31374 dt=30 d=+1 hp=100/140 vt=0x17515ec
+[INFO] [heal] n=292 t=31404 dt=30 d=+1 hp=101/140 vt=0x17515ec
+[INFO] [heal] n=293 t=31434 dt=30 d=+1 hp=102/140 vt=0x17515ec
+[INFO] [heal] n=294 t=31464 dt=30 d=+1 hp=103/140 vt=0x17515ec
+[INFO] [heal] n=295 t=31494 dt=30 d=+1 hp=87/140 vt=0x17515ec
+[INFO] [heal] n=296 t=31519 dt=25 d=+1 hp=88/140 vt=0x17515ec
+[INFO] [heal] n=297 t=31524 dt=5 d=+1 hp=89/140 vt=0x17515ec
+[INFO] [heal] n=298 t=31554 dt=30 d=+1 hp=90/140 vt=0x17515ec
+[INFO] [heal] n=299 t=31579 dt=25 d=+1 hp=91/140 vt=0x17515ec
+[INFO] [heal] n=300 t=31584 dt=5 d=+1 hp=92/140 vt=0x17515ec
+[INFO] [heal] n=301 t=31614 dt=30 d=+1 hp=93/140 vt=0x17515ec
+[INFO] [heal] n=302 t=31639 dt=25 d=+1 hp=94/140 vt=0x17515ec
+[INFO] [heal] n=303 t=31644 dt=5 d=+1 hp=95/140 vt=0x17515ec
+[INFO] [heal] n=304 t=31674 dt=30 d=+1 hp=96/140 vt=0x17515ec
+[INFO] [heal] n=305 t=31704 dt=30 d=+1 hp=97/140 vt=0x17515ec
+[INFO] [heal] n=306 t=31734 dt=30 d=+1 hp=98/140 vt=0x17515ec
+[INFO] [heal] n=307 t=31764 dt=30 d=+1 hp=99/140 vt=0x17515ec
+[INFO] [heal] n=308 t=31794 dt=30 d=+1 hp=100/140 vt=0x17515ec
+[INFO] [heal] n=309 t=31824 dt=30 d=+1 hp=84/140 vt=0x17515ec
+[INFO] [heal] n=310 t=31854 dt=30 d=+1 hp=85/140 vt=0x17515ec
+[INFO] [heal] n=311 t=31879 dt=25 d=+1 hp=86/140 vt=0x17515ec
+[INFO] [heal] n=312 t=31884 dt=5 d=+1 hp=87/140 vt=0x17515ec
+[INFO] [heal] n=313 t=31914 dt=30 d=+1 hp=88/140 vt=0x17515ec
+[INFO] [heal] n=314 t=31918 dt=4 d=+50 hp=138/140 vt=0x17515ec
+[INFO] [heal] n=315 t=32007 dt=89 d=+1 hp=111/140 vt=0x17515ec
+[INFO] [heal] n=316 t=32012 dt=5 d=+1 hp=112/140 vt=0x17515ec
+[INFO] [heal] n=317 t=32042 dt=30 d=+1 hp=113/140 vt=0x17515ec
+[INFO] [heal] n=318 t=32067 dt=25 d=+1 hp=114/140 vt=0x17515ec
+[INFO] [heal] n=319 t=32188 dt=121 d=+1 hp=77/140 vt=0x17515ec
+[INFO] [heal] n=320 t=32218 dt=30 d=+1 hp=78/140 vt=0x17515ec
+[INFO] [heal] n=321 t=32243 dt=25 d=+1 hp=79/140 vt=0x17515ec
+[INFO] [heal] n=322 t=32248 dt=5 d=+1 hp=80/140 vt=0x17515ec
+[INFO] [heal] n=323 t=32278 dt=30 d=+1 hp=81/140 vt=0x17515ec
+[INFO] [heal] n=324 t=32303 dt=25 d=+1 hp=82/140 vt=0x17515ec
+[INFO] [heal] n=325 t=32308 dt=5 d=+1 hp=83/140 vt=0x17515ec
+[INFO] [heal] n=326 t=32338 dt=30 d=+1 hp=84/140 vt=0x17515ec
+[INFO] [heal] n=327 t=32363 dt=25 d=+1 hp=85/140 vt=0x17515ec
+[INFO] [heal] n=328 t=32418 dt=55 d=+50 hp=100/150 vt=0x17515ec
+[INFO] [heal] n=329 t=34570 dt=2152 d=+1 hp=101/150 vt=0x17515ec
+[INFO] [heal] n=330 t=34600 dt=30 d=+1 hp=102/150 vt=0x17515ec
+[INFO] [heal] n=331 t=34630 dt=30 d=+1 hp=103/150 vt=0x17515ec
+[INFO] [heal] n=332 t=34660 dt=30 d=+1 hp=104/150 vt=0x17515ec
+[INFO] [heal] n=333 t=34690 dt=30 d=+1 hp=105/150 vt=0x17515ec
+[INFO] [heal] n=334 t=34720 dt=30 d=+1 hp=106/150 vt=0x17515ec
+[INFO] [heal] n=335 t=34750 dt=30 d=+1 hp=107/150 vt=0x17515ec
+[INFO] [heal] n=336 t=34780 dt=30 d=+1 hp=108/150 vt=0x17515ec
+[INFO] [heal] n=337 t=34810 dt=30 d=+1 hp=109/150 vt=0x17515ec
+[INFO] [heal] n=338 t=34840 dt=30 d=+1 hp=110/150 vt=0x17515ec
+[INFO] [heal] n=339 t=34870 dt=30 d=+1 hp=111/150 vt=0x17515ec
+[INFO] [heal] n=340 t=34900 dt=30 d=+1 hp=112/150 vt=0x17515ec
+[INFO] [heal] n=341 t=34930 dt=30 d=+1 hp=113/150 vt=0x17515ec
+[INFO] [heal] n=342 t=34960 dt=30 d=+1 hp=114/150 vt=0x17515ec
+[INFO] [heal] n=343 t=34990 dt=30 d=+1 hp=115/150 vt=0x17515ec
+[INFO] [heal] n=344 t=35020 dt=30 d=+1 hp=116/150 vt=0x17515ec
+[INFO] [heal] n=345 t=35050 dt=30 d=+1 hp=117/150 vt=0x17515ec
+[INFO] [heal] n=346 t=35080 dt=30 d=+1 hp=118/150 vt=0x17515ec
+[INFO] [heal] n=347 t=35110 dt=30 d=+1 hp=119/150 vt=0x17515ec
+[INFO] [heal] n=348 t=35140 dt=30 d=+1 hp=120/150 vt=0x17515ec
+[INFO] [heal] n=349 t=35170 dt=30 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=350 t=35200 dt=30 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=351 t=35243 dt=43 d=+1 hp=110/150 vt=0x17515ec
+[INFO] [heal] n=352 t=35260 dt=17 d=+1 hp=111/150 vt=0x17515ec
+[INFO] [heal] n=353 t=35273 dt=13 d=+1 hp=112/150 vt=0x17515ec
+[INFO] [heal] n=354 t=35303 dt=30 d=+1 hp=113/150 vt=0x17515ec
+[INFO] [heal] n=355 t=35320 dt=17 d=+1 hp=114/150 vt=0x17515ec
+[INFO] [heal] n=356 t=35333 dt=13 d=+1 hp=115/150 vt=0x17515ec
+[INFO] [heal] n=357 t=35363 dt=30 d=+1 hp=116/150 vt=0x17515ec
+[INFO] [heal] n=358 t=35393 dt=30 d=+1 hp=117/150 vt=0x17515ec
+[INFO] [heal] n=359 t=35423 dt=30 d=+1 hp=118/150 vt=0x17515ec
+[INFO] [heal] n=360 t=35453 dt=30 d=+1 hp=119/150 vt=0x17515ec
+[INFO] [heal] n=361 t=35483 dt=30 d=+1 hp=120/150 vt=0x17515ec
+[INFO] [heal] n=362 t=35513 dt=30 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=363 t=35543 dt=30 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=364 t=35573 dt=30 d=+1 hp=123/150 vt=0x17515ec
+[INFO] [heal] n=365 t=35603 dt=30 d=+1 hp=124/150 vt=0x17515ec
+[INFO] [heal] n=366 t=35633 dt=30 d=+1 hp=125/150 vt=0x17515ec
+[INFO] [heal] n=367 t=35663 dt=30 d=+1 hp=126/150 vt=0x17515ec
+[INFO] [heal] n=368 t=35693 dt=30 d=+1 hp=127/150 vt=0x17515ec
+[INFO] [heal] n=369 t=35723 dt=30 d=+1 hp=128/150 vt=0x17515ec
+[INFO] [heal] n=370 t=35753 dt=30 d=+1 hp=129/150 vt=0x17515ec
+[INFO] [heal] n=371 t=35783 dt=30 d=+1 hp=130/150 vt=0x17515ec
+[INFO] [heal] n=372 t=35813 dt=30 d=+1 hp=131/150 vt=0x17515ec
+[INFO] [heal] n=373 t=35843 dt=30 d=+1 hp=132/150 vt=0x17515ec
+[INFO] [heal] n=374 t=35873 dt=30 d=+1 hp=133/150 vt=0x17515ec
+[INFO] [heal] n=375 t=36040 dt=167 d=+1 hp=119/150 vt=0x17515ec
+[INFO] [heal] n=376 t=36100 dt=60 d=+1 hp=120/150 vt=0x17515ec
+[INFO] [heal] n=377 t=36160 dt=60 d=+1 hp=121/150 vt=0x17515ec
+[INFO] [heal] n=378 t=36220 dt=60 d=+1 hp=122/150 vt=0x17515ec
+[INFO] [heal] n=379 t=36280 dt=60 d=+1 hp=123/150 vt=0x17515ec
+[INFO] [heal] n=380 t=36340 dt=60 d=+1 hp=124/150 vt=0x17515ec
+[INFO] [heal] n=381 t=36400 dt=60 d=+1 hp=125/150 vt=0x17515ec
+[INFO] [heal] n=382 t=36460 dt=60 d=+1 hp=107/150 vt=0x17515ec
+[INFO] [heal] n=383 t=36520 dt=60 d=+1 hp=108/150 vt=0x17515ec
+[INFO] [heal] n=384 t=36648 dt=128 d=+1 hp=63/150 vt=0x17515ec
+[INFO] [heal] n=385 t=36708 dt=60 d=+1 hp=64/150 vt=0x17515ec
+[INFO] [heal] n=386 t=36768 dt=60 d=+1 hp=65/150 vt=0x17515ec
+[INFO] [heal] n=387 t=36828 dt=60 d=+1 hp=66/150 vt=0x17515ec
+[INFO] [heal] n=388 t=36888 dt=60 d=+1 hp=67/150 vt=0x17515ec
+[INFO] [heal] n=389 t=36948 dt=60 d=+1 hp=68/150 vt=0x17515ec

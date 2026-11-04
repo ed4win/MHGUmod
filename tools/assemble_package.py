@@ -93,10 +93,15 @@ def build_file_table(prowler, palico, staging, vanilla, previous, resident_sha, 
     ]
 
 
-DOC_FILES = [
-    ("安装与测试说明.txt", "安装与测试说明.txt"),
-    ("构建与验证记录.txt", "构建与验证记录.txt"),
-]
+DOC_ORDER = ["安装与测试说明.txt", "构建与验证记录.txt"]
+
+
+def discover_docs(docs_dir):
+    """Every .txt/.md in the docs dir, with the two standard notes first."""
+    names = [n for n in os.listdir(docs_dir) if n.lower().endswith((".txt", ".md"))]
+    ordered = [n for n in DOC_ORDER if n in names]
+    ordered += sorted(n for n in names if n not in DOC_ORDER)
+    return [(n, n) for n in ordered]
 
 
 def sha256(path):
@@ -180,14 +185,16 @@ def main():
     manifest_text = "\n".join(
         f"{item['sha256']}  {item['bytes']:>10,}  {item['path']}" for item in manifest
     )
-    for src_name, dest_name in DOC_FILES:
+    docs = discover_docs(os.path.abspath(args.docs))
+    if not docs:
+        raise SystemExit(f"no docs found in {args.docs}")
+    for src_name, dest_name in docs:
         src_path = os.path.join(os.path.abspath(args.docs), src_name)
-        if not os.path.isfile(src_path):
-            raise SystemExit(f"missing doc source: {src_path}")
         with open(src_path, "r", encoding="utf-8") as stream:
             text = stream.read()
+        had_placeholder = "{{MANIFEST}}" in text
         text = text.replace("{{MANIFEST}}", manifest_text)
-        if "{{" in text:
+        if had_placeholder and "{{" in text:
             raise SystemExit(f"unreplaced placeholder in {src_name}")
         with open(os.path.join(out, dest_name), "w", encoding="utf-8", newline="\r\n") as stream:
             stream.write(text)
@@ -197,7 +204,7 @@ def main():
         stream.write("算法：SHA-256；数值为该行末尾相对路径文件的哈希\n")
         stream.write("生成方式：构建脚本按实际写入磁盘的文件重新计算，不是从旧清单复制\n\n")
         stream.write(manifest_text + "\n")
-        for _src_name, dest_name in DOC_FILES:
+        for _src_name, dest_name in docs:
             path = os.path.join(out, dest_name)
             stream.write(f"{sha256(path)}  {os.path.getsize(path):>10,}  {dest_name}\n")
 

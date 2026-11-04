@@ -101,6 +101,16 @@ if _SPEC is not None:
     # what the measurement baseline needs.
     FIELD_TARGETS = {} if _SPEC.strip().lower() in ("", "none") else _parse_targets(_SPEC)
 
+# Cap mode: MHGU_SUPPORT_CAP=60 plus MHGU_SUPPORT_IDS=1,2,3,... reduces every
+# timing field of those skills to at most the cap. The L1 test proved that
+# "cap at 60" is the balanced setting for ID 3, and this is the same rule.
+CAP = None
+if os.environ.get("MHGU_SUPPORT_CAP"):
+    _ids = [int(x) for x in (os.environ.get("MHGU_SUPPORT_IDS") or "").replace(" ", "").split(",") if x]
+    if not _ids:
+        raise SystemExit("MHGU_SUPPORT_CAP requires MHGU_SUPPORT_IDS")
+    CAP = {"value": int(os.environ["MHGU_SUPPORT_CAP"]), "ids": set(_ids)}
+
 # Deliberately off; keep the code path for later use.
 APPLY_AI_WEIGHT_BOOST = False
 TARGET_PERCENT = {33: 120, 15: 115, 45: 115, 42: 120}
@@ -156,6 +166,33 @@ def read_field(table, at, name):
     return table[at] if width == 1 else struct.unpack_from("<H", table, at)[0]
 
 
+TIMING_FIELDS = ("InitLotTime", "RelotTime", "ReuseTime")
+
+
+def _cap_targets(table, count):
+    """Build per-id targets by capping the three timing fields at CAP["value"].
+
+    The L1 test (init 60 / relot 20 unchanged / reuse 60) is exactly
+    "cap everything at 60", so the same rule generalises to other skills
+    without needing a hand written table for each one.
+    """
+    targets = {}
+    for index in range(count):
+        start = SUPPORT_BASE_HEADER + index * SUPPORT_BASE_RECORD
+        ident = struct.unpack_from("<I", table, start)[0]
+        if ident not in CAP["ids"]:
+            continue
+        fields = {}
+        for name in TIMING_FIELDS:
+            old = read_field(table, start + SUPPORT_FIELDS[name], name)
+            fields[name] = min(old, CAP["value"])
+        targets[ident] = fields
+    missing = sorted(set(CAP["ids"]) - set(targets))
+    if missing:
+        raise RuntimeError(f"cap mode: support IDs not found: {missing}")
+    return targets
+
+
 def patch_support_timing(original):
     if len(original) < SUPPORT_BASE_HEADER or original[:4] != bytes.fromhex("B8 1E 85 3F"):
         raise RuntimeError("spt_act_base header invalid")
@@ -163,11 +200,12 @@ def patch_support_timing(original):
     if len(original) != SUPPORT_BASE_HEADER + count * SUPPORT_BASE_RECORD:
         raise RuntimeError("spt_act_base record layout mismatch")
 
+    targets = _cap_targets(original, count) if CAP else FIELD_TARGETS
     patched = bytearray(original)
     allowed = set()
     changes = []
     touched_ids = set()
-    for target_id, fields in sorted(FIELD_TARGETS.items()):
+    for target_id, fields in sorted(targets.items()):
         starts = [
             SUPPORT_BASE_HEADER + i * SUPPORT_BASE_RECORD
             for i in range(count)
@@ -385,9 +423,9 @@ def main():
         "support_base_entry_sha256_in": sha256(support_base_original),
         "support_base_entry_sha256_out": sha256(support_base_patched),
         "timing_field_offsets": {
-            str(ident): {name: SUPPORT_FIELDS[name] for name in sorted(fields)}
-            for ident, fields in sorted(FIELD_TARGETS.items())
+            change["field"]: change["field_offset_in_record"] for change in timing_changes
         },
+        "cap_mode": None if not CAP else {"cap": CAP["value"], "ids": sorted(CAP["ids"])},
         "timing_changes": timing_changes,
         "ai_weight_boost_applied": APPLY_AI_WEIGHT_BOOST,
         "support_changes": support_changes,
