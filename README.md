@@ -10,7 +10,7 @@ Nintendo Switch 版 Monster Hunter Generations Ultimate 1.4（Title ID
 `plugin_sa_ini/` 是 prowler_sa 的可配置版本：霸体动作、受击类型、回避保护次数、
 ZL/ZR 映射、日志上限全部搬进 `prowler_sa.ini`，改数值不用重编。
 
-- 技术档案（动作数据、实现方式、踩坑清单）：`docs/猎猫霸体插件_INI化_技术档案.md`
+- 技术档案（动作数据、实现方式、踩坑清单）：`docs/技术档案/prowler_sa_霸体插件_INI化_技术档案.md`
 - 构建：`powershell -ExecutionPolicy Bypass -File plugin_sa_ini/build_sa_ini.ps1`
 - 动作普查工具：`node tools/act_census.mjs <forge-loader.log>`
 - 实测配置样例：`docs/实测配置/prowler_sa_爆弹猫_20261106.ini`
@@ -23,7 +23,7 @@ ZL/ZR 映射、日志上限全部搬进 `prowler_sa.ini`，改数值不用重编
 `plugin_combat_hud/` 把攻击伤害数字与按伤害比例吸血合成一个 NRO：只装一次钩子，
 两个功能共用同一次命中上下文，各自的 INI 完全独立。
 
-- 技术档案：`docs/显伤吸血合并插件_技术档案.md`
+- 技术档案：`docs/技术档案/mhgu_damage_hud_显伤吸血合并_技术档案.md`
 - 构建：`powershell -ExecutionPolicy Bypass -File plugin_combat_hud/build_hud.ps1`
 - 两个配置：`attack_damage_display.ini`（显伤，格式与上游一致）与 `lifesteal.ini`（吸血，只读）
 
@@ -34,6 +34,7 @@ ZL/ZR 映射、日志上限全部搬进 `prowler_sa.ini`，改数值不用重编
 - `plugin/` — 猎猫插件 Rust 源码（`plugin/src/lib.rs`）与 Forge 构建配置。
 - `tools/` — ARC 读写、数值构建、独立校验、整包组装脚本。
 - `docs/` — 交付说明、构建验证记录、交接说明。
+- `docs/技术档案/` — 每个插件的技术档案（动作数据、实现方式、踩坑清单、待办）。
 
 ## 当前状态（2026-11-03，第二轮）
 
