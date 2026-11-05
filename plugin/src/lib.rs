@@ -7,8 +7,9 @@
 //!    因此不会再出现 102 被恢复成 69 的路径。
 //! 2. **74 磨爪完全排除**。74 既不会被记录成安全动作，也不会被拉回，
 //!    也不会被锁位。
-//! 3. **后空翻单次**。type 1 / act 325 期间最多保护 36 帧，动作结束后
-//!    独立尾窗 24 帧；不续翻、不锁坐标、不播特效。
+//! 3. **回避类（type 1）**。每次回避动作开始后保护 24 次（后空翻、B 跳跃回避、
+//!    翻滚等都在内）；后空翻结束后再额外保护 24 次尾窗。只在确实有待处理受击时
+//!    拦截，避免吞输入；只有真正拦下一击的那一帧才用 MHFX 播一次闪光。
 //! 4. **受击结算前减伤**。挂在玩家 HP 增减核心函数上，把负数 delta
 //!    （=承伤）在写进 HP 之前缩放，因此致死判定与橡子回复看到的是同一个
 //!    缩放后的数值，不存在「先结算后返血」的不同步问题。
@@ -21,6 +22,7 @@
 #![no_std]
 
 use core::sync::atomic::{AtomicU32, Ordering};
+use forge::input::{Button, Input};
 
 static BASE: AtomicU32 = AtomicU32::new(0);
 static CUR: AtomicU32 = AtomicU32::new(0); // 最近一次看到的猎猫指针
@@ -35,10 +37,49 @@ static HIT_X: AtomicU32 = AtomicU32::new(0);
 static HIT_Y: AtomicU32 = AtomicU32::new(0);
 static HIT_Z: AtomicU32 = AtomicU32::new(0);
 
-// 后空翻
+// 动作切换记录（用于确认 105 之后实际切到哪个 act）
+static PREV_ACT: AtomicU32 = AtomicU32::new(0xFFFF);
+
+// ZL -> 特殊攻击（type 16 / act 0x5B）请求，在受击钩子里执行
+static ZL_REQ: AtomicU32 = AtomicU32::new(0);
+
+// 回避类（type 1）：每次动作开始保护 24 次；后空翻额外带 24 次尾窗
+static EV_ACT: AtomicU32 = AtomicU32::new(0xFFFF); // 当前回避动作号，用于识别新动作
+static EV_FRAMES: AtomicU32 = AtomicU32::new(0); // 本次动作已保护的次数
 static BF_ACTIVE: AtomicU32 = AtomicU32::new(0);
-static BF_FRAMES: AtomicU32 = AtomicU32::new(0); // 已保护的动作帧数
-static BF_TAIL: AtomicU32 = AtomicU32::new(0); // 动作结束后的尾窗剩余帧
+static BF_TAIL: AtomicU32 = AtomicU32::new(0); // 后空翻动作结束后的尾窗剩余次数
+
+// ---- MHFX：后空翻无敌触发闪光（跨武器特效 SDK） ----
+#[repr(C)]
+struct MhfxContext {
+    w: [u32; 20],
+}
+
+static mut MHFX: MhfxContext = MhfxContext { w: [0; 20] };
+static MHFX_OPEN: AtomicU32 = AtomicU32::new(0);
+
+unsafe extern "C" {
+    fn mhfx_open(ctx: *mut MhfxContext, main_base: u32) -> i32;
+    fn mhfx_tick(ctx: *mut MhfxContext) -> u32;
+    fn mhfx_emit_actor(ctx: *mut MhfxContext, effect: u32, hunter: *mut core::ffi::c_void) -> i32;
+}
+
+/// 效果 2 = 斩裂火花（w04_005，最小、点状），只发光效、不播音效。
+const MHFX_FLASH: u32 = 2;
+
+/// 只有真正拦截掉一次受击时才调用，不再是动作结束固定播。
+unsafe fn mhfx_flash(player: u32) {
+    if MHFX_OPEN.load(Ordering::Relaxed) == 0 {
+        return;
+    }
+    let _ = unsafe {
+        mhfx_emit_actor(
+            core::ptr::addr_of_mut!(MHFX),
+            MHFX_FLASH,
+            player as *mut core::ffi::c_void,
+        )
+    };
+}
 
 // 减伤用的动作锁存
 static LATCH_ACT: AtomicU32 = AtomicU32::new(0xFFFF);
@@ -86,8 +127,16 @@ const FLINCH_ACTS: [u32; 6] = [4, 5, 25, 36, 100, 101];
 
 const BACKFLIP_TYPE: u32 = 1;
 const BACKFLIP_ACT: u32 = 325;
-const BACKFLIP_ACTION_FRAMES: u32 = 36;
+const EVADE_FRAMES: u32 = 24;
 const BACKFLIP_TAIL_FRAMES: u32 = 24;
+/// 终结爪 105，以及怀疑是“烈·爪终结”的 107
+const ACT_CLAW_FINISH: u32 = 105;
+const ACT_CLAW_FINISH_EX: u32 = 107;
+/// 诊断开关：为true时记录所有动作切换（用来抓 "-" 特殊攻击触发的 act）。
+/// 抓完就改回 false，避免日志刷满。
+const LOG_ALL_ACTS: bool = false;
+/// 特殊攻击：plcmd 组 0x0010（type 16）/ act 0x5B
+const SPECIAL_ACT: u32 = 0x5B;
 
 /// 承伤百分比：普通状态 / 69 / 102
 const PCT_NORMAL: i32 = 85;
@@ -95,10 +144,10 @@ const PCT_CLAW: i32 = 70;
 const PCT_CLAW_AIR: i32 = 60;
 
 /// 受击结算前减伤总开关。关掉时插件只剩抗打断与后空翻。
-const ENABLE_DAMAGE_SCALE: bool = true;
+const ENABLE_DAMAGE_SCALE: bool = false;
 /// 治疗记录：把玩家每一次被治疗写进 sdmc:/forge-loader.log。
 /// 这是诊断功能，成品发布前应关掉。
-const ENABLE_HEAL_LOG: bool = true;
+const ENABLE_HEAL_LOG: bool = false;
 /// 单场最多记录多少条，避免日志无限增长
 const HEAL_LOG_LIMIT: u32 = 3000;
 /// 实机排查用：true 时启动忙等约 3 秒，卡顿可见说明插件已加载
@@ -114,6 +163,9 @@ macro_rules! dbg_log {
 
 unsafe fn rd16(a: u32) -> u16 {
     unsafe { core::ptr::read_volatile(a as *const u16) }
+}
+unsafe fn rd8(a: u32) -> u8 {
+    unsafe { core::ptr::read_volatile(a as *const u8) }
 }
 unsafe fn rd32(a: u32) -> u32 {
     unsafe { core::ptr::read_volatile(a as *const u32) }
@@ -175,8 +227,10 @@ unsafe fn change_action(player: u32, ty: i32, act: i32, flags: i32) -> i32 {
 fn reset_transient() {
     PENDING.store(0, Ordering::Relaxed);
     POS_HOLD.store(0, Ordering::Relaxed);
+    EV_ACT.store(0xFFFF, Ordering::Relaxed);
+    EV_FRAMES.store(0, Ordering::Relaxed);
+    PREV_ACT.store(0xFFFF, Ordering::Relaxed);
     BF_ACTIVE.store(0, Ordering::Relaxed);
-    BF_FRAMES.store(0, Ordering::Relaxed);
     BF_TAIL.store(0, Ordering::Relaxed);
     LATCH_ACT.store(0xFFFF, Ordering::Relaxed);
     LATCH_FRAME.store(0, Ordering::Relaxed);
@@ -218,6 +272,7 @@ fn scale_damage(delta: i32, percent: i32) -> i32 {
 fn on_attack_tick(player: u32) -> i32 {
     unsafe {
         if !is_prowler(player) {
+            ZL_REQ.store(0, Ordering::Relaxed);
             return original!(player);
         }
         FRAME.fetch_add(1, Ordering::Relaxed);
@@ -230,34 +285,80 @@ fn on_attack_tick(player: u32) -> i32 {
         CUR.store(player, Ordering::Relaxed);
 
         let (ty, act) = act_of(player);
+        // 记录 105/107 附近的动作切换，用来确认“烈·爪终结”的实际 act
+        let prev_act = PREV_ACT.swap(act, Ordering::Relaxed);
+        if prev_act != act
+            && (LOG_ALL_ACTS
+                || prev_act == ACT_CLAW_FINISH
+                || prev_act == ACT_CLAW_FINISH_EX
+                || act == ACT_CLAW_FINISH
+                || act == ACT_CLAW_FINISH_EX)
+        {
+            dbg_log!("[act] {} -> {} ty={}", prev_act, act, ty);
+        }
+
+        // ---- ZL：映射到特殊攻击（type 16 / act 0x5B） ----
+        if ZL_REQ.swap(0, Ordering::Relaxed) == 1 {
+            let r = change_action(player, TARGET_TYPE as i32, SPECIAL_ACT as i32, 0);
+            dbg_log!("[zl] special 0x5B change={} (from {}/{})", r, ty, act);
+            return original!(player);
+        }
+
         // 记录受击前所在动作，供减伤在结算后仍能取到正确档位
         LATCH_ACT.store(act, Ordering::Relaxed);
         LATCH_FRAME.store(FRAME.load(Ordering::Relaxed), Ordering::Relaxed);
 
-        // ---- 后空翻：单次保护 + 独立尾窗 ----
-        let rolling = ty == BACKFLIP_TYPE && act == BACKFLIP_ACT;
-        if rolling {
-            if BF_ACTIVE.swap(1, Ordering::Relaxed) == 0 {
-                BF_FRAMES.store(0, Ordering::Relaxed);
-                BF_TAIL.store(0, Ordering::Relaxed);
+        // ---- 回避类（type 1）：每次动作开始保护 24 次；后空翻额外带尾窗 ----
+        if ty == BACKFLIP_TYPE {
+            let last = EV_ACT.load(Ordering::Relaxed);
+            if last != act {
+                EV_ACT.store(act, Ordering::Relaxed);
+                EV_FRAMES.store(0, Ordering::Relaxed);
+                if act == BACKFLIP_ACT {
+                    BF_ACTIVE.store(1, Ordering::Relaxed);
+                    BF_TAIL.store(0, Ordering::Relaxed);
+                } else {
+                    // 切到别的回避动作（如 B 跳跃回避）：后空翻不再补尾窗
+                    BF_ACTIVE.store(0, Ordering::Relaxed);
+                    BF_TAIL.store(0, Ordering::Relaxed);
+                }
             }
-            let used = BF_FRAMES.load(Ordering::Relaxed);
-            if used < BACKFLIP_ACTION_FRAMES {
-                BF_FRAMES.store(used + 1, Ordering::Relaxed);
-                wr8(player.wrapping_add(HIT_PENDING), 0);
-                return 1;
+            let used = EV_FRAMES.load(Ordering::Relaxed);
+            if used < EVADE_FRAMES {
+                EV_FRAMES.store(used + 1, Ordering::Relaxed);
+                // 只在确实有攻击的帧拦截；没有攻击就放行，避免吞输入
+                if unsafe { rd8(player.wrapping_add(HIT_PENDING)) } != 0 {
+                    dbg_log!(
+                        "[evade] act={} hit_at={}/{} ty={}",
+                        act, used + 1, EVADE_FRAMES, ty
+                    );
+                    wr8(player.wrapping_add(HIT_PENDING), 0);
+                    unsafe { mhfx_flash(player) };
+                    return 1;
+                }
             }
-            // 超过预算后不再保护，也不续翻
             return original!(player);
         }
+        // 离开回避类动作：清状态；如果是后空翻结束，开 24 次尾窗
+        EV_ACT.store(0xFFFF, Ordering::Relaxed);
+        EV_FRAMES.store(0, Ordering::Relaxed);
         if BF_ACTIVE.swap(0, Ordering::Relaxed) == 1 {
             BF_TAIL.store(BACKFLIP_TAIL_FRAMES, Ordering::Relaxed);
         }
         let tail = BF_TAIL.load(Ordering::Relaxed);
         if tail > 0 {
             BF_TAIL.store(tail - 1, Ordering::Relaxed);
-            wr8(player.wrapping_add(HIT_PENDING), 0);
-            return 1;
+            // 只有这一帧确实有待处理受击才拦截；否则放行，避免吞掉 R 输入
+            if unsafe { rd8(player.wrapping_add(HIT_PENDING)) } != 0 {
+                dbg_log!(
+                    "[evade] tail hit_left={}/{} act={}",
+                    tail, BACKFLIP_TAIL_FRAMES, act
+                );
+                wr8(player.wrapping_add(HIT_PENDING), 0);
+                unsafe { mhfx_flash(player) };
+                return 1;
+            }
+            return original!(player);
         }
 
         // ---- 74 磨爪：明确不进入终结爪恢复状态机 ----
@@ -347,6 +448,18 @@ fn on_hp_delta(player: u32, delta: i32, mode: i32) -> i32 {
 pub extern "C" fn forge_onUpdate(_dt: f32) {
     TICK.fetch_add(1, Ordering::Relaxed);
 
+    // ZL 按下：记一个请求，等下一次受击钩子（游戏上下文）里执行特殊攻击
+    if Input::is_button_pressed(Button::ZL) {
+        ZL_REQ.store(1, Ordering::Relaxed);
+    }
+
+    // MHFX 每帧驱动；即使后面提前 return 也要先跑
+    if MHFX_OPEN.load(Ordering::Relaxed) == 1 {
+        unsafe {
+            mhfx_tick(core::ptr::addr_of_mut!(MHFX));
+        }
+    }
+
     // 锁位：只在「恢复待执行 / 刚恢复完」的窗口内生效，且当前动作必须是
     // 受击硬直或终结爪本身，避免锁住正常动作。
     let hold = POS_HOLD.load(Ordering::Relaxed);
@@ -401,6 +514,11 @@ pub extern "C" fn forge_onUpdate(_dt: f32) {
 fn main() {
     let base = forge::mem::text_addr();
     BASE.store(base, Ordering::Relaxed);
+
+    // MHFX 初始化：跨武器特效 SDK，用于后空翻结束闪光
+    let mhfx_r = unsafe { mhfx_open(core::ptr::addr_of_mut!(MHFX), base) };
+    MHFX_OPEN.store(1, Ordering::Relaxed);
+    log::info!("[sa] mhfx_open r={}", mhfx_r);
 
     let site = base.wrapping_add(SITE_ATTACK);
     let sig = unsafe { rd32(site) };
