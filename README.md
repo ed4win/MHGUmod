@@ -18,6 +18,17 @@ ZL/ZR 映射、日志上限全部搬进 `prowler_sa.ini`，改数值不用重编
 `plugin/` 是改造前的原版源码，保留作为对照。两者共用同一套 `link/switch32.ld`；
 `lib/libmhfx.a` 不随仓库分发，缺它无法链接。
 
+## 显伤 + 吸血 合并插件（2026-11-06，v1.0）
+
+`plugin_combat_hud/` 把攻击伤害数字与按伤害比例吸血合成一个 NRO：只装一次钩子，
+两个功能共用同一次命中上下文，各自的 INI 完全独立。
+
+- 技术档案：`docs/显伤吸血合并插件_技术档案.md`
+- 构建：`powershell -ExecutionPolicy Bypass -File plugin_combat_hud/build_hud.ps1`
+- 两个配置：`attack_damage_display.ini`（显伤，格式与上游一致）与 `lifesteal.ini`（吸血，只读）
+
+本插件与 `attack_damage_display.nro`、`lifesteal_*.nro` 不能同时安装——它们钩同一批地址。
+
 ## 目录
 
 - `plugin/` — 猎猫插件 Rust 源码（`plugin/src/lib.rs`）与 Forge 构建配置。

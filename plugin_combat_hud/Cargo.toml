@@ -1,0 +1,19 @@
+[package]
+name = "mhgu_damage_hud"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+bench = false
+
+[dependencies]
+mhgu-forge = { version = "1.5.0", features = ["imgui"] }
+log = "0.4"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
