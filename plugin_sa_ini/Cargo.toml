@@ -1,0 +1,14 @@
+[package]
+name = "prowler_sa"
+version = "2.2.4"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+bench = false
+
+[dependencies]
+mhgu-forge = "1.5.0"
+log = "0.4"

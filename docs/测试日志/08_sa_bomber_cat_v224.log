@@ -1,0 +1,196 @@
+[DEBUG] Forge hardware source build 1.5.1-gbbc540f
+[INFO] [forge] Loading plugins...
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/continuous_lock_on.nro image=0x6f06d000 size=0x8000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/continuous_lock_on.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/mhgu_damage_hud.nro image=0x6f078000 size=0x19000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/mhgu_damage_hud.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/prowler_sa.nro image=0x6f093000 size=0xE000 bss=0x3000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/prowler_sa.nro rc=0x00000000 module=0 description=0
+[DEBUG] LoadModule begin: app:/nativeNX/plugins/target_health_display.nro image=0x6f0a1000 size=0x19000 bss=0x1000
+[DEBUG] LoadModule result: app:/nativeNX/plugins/target_health_display.nro rc=0x00000000 module=0 description=0
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/continuous_lock_on.nro object=0xf0c75015 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/continuous_lock_on.nro
+[INFO] MHGU save: /continuous_lock_on.ini: loaded
+[INFO] mhgu-continuous-lock-on v0.3: main=0x24804000
+[DEBUG] Plugin ready: app:/nativeNX/plugins/continuous_lock_on.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/mhgu_damage_hud.nro object=0x43c91940 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/mhgu_damage_hud.nro
+[INFO] MHGU save: /attack_damage_display.ini: loaded
+[INFO] [lifesteal] ready enabled=true filter=0 hold=800ms log=true
+[INFO] [lifesteal] hunter enabled=true ratio=1250bp min=1 cap_hit=40 cap_sec=40
+[INFO] [lifesteal] prowler enabled=true ratio=1250bp min=1 cap_hit=8 cap_sec=18
+[INFO] mhgu_damage_hud v1.0: display + lifesteal, main=0x24804000
+[DEBUG] Plugin ready: app:/nativeNX/plugins/mhgu_damage_hud.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/prowler_sa.nro object=0x1dca31e8 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/prowler_sa.nro
+[INFO] [sa] ready v2.2.4 base=0x24804000 mhfx=1 attack_hook=ok hp_hook=false log_limit=1000 armor=3 flinch=0 reaction=2 evade=true ini=4247B
+[INFO] [sa] armor[0] = 16:69
+[INFO] [sa] armor[1] = 16:102
+[INFO] [sa] armor[2] = 16:103
+[INFO] [sa] reaction[0] = ty 64
+[INFO] [sa] reaction[1] = ty 256
+[DEBUG] Plugin ready: app:/nativeNX/plugins/prowler_sa.nro
+[DEBUG] Resolving symbols: app:/nativeNX/plugins/target_health_display.nro object=0x554ba0c8 state=1
+[DEBUG] Initializing plugin: app:/nativeNX/plugins/target_health_display.nro
+[INFO] MHGU save: /target_health_display.ini: loaded
+[INFO] mhgu-target-health-display v0.4: main=0x24804000
+[DEBUG] Plugin ready: app:/nativeNX/plugins/target_health_display.nro
+[DEBUG] Plugin loading finished: 4 active, 0 failed
+[INFO] Shader loaded (Size: 6984)
+[WARN] Patched shader control version 1.16 -> 1.14 at +0x8
+[WARN] Patched shader control version 1.16 -> 1.14 at +0x8
+[INFO] Shader bin: api=17.22 gpuCode=1.16 pkg=92 | driver accepts gpuCode major[1..1] minor[5..14]
+[ERROR] Shader gpuCode 1.16 is outside the driver's accepted range (major[1..1] minor[5..14])
+[INFO] Graphics Initialized
+[INFO] [act] #0 65535 -> 0 ty=1
+[INFO] [act] #1 0 -> 102 ty=16
+[INFO] [act] #2 102 -> 78 ty=16
+[INFO] [act] #3 78 -> 102 ty=16
+[INFO] [act] #4 102 -> 78 ty=16
+[INFO] [act] #5 78 -> 33 ty=2
+[INFO] [act] #6 33 -> 3 ty=2
+[INFO] [act] #7 3 -> 0 ty=1
+[INFO] [act] #8 0 -> 102 ty=16
+[INFO] [act] #9 102 -> 78 ty=16
+[INFO] [act] #10 78 -> 102 ty=16
+[INFO] [act] #11 102 -> 78 ty=16
+[INFO] [act] #12 78 -> 102 ty=16
+[INFO] [act] #13 102 -> 78 ty=16
+[INFO] [act] #14 78 -> 102 ty=16
+[INFO] [act] #15 102 -> 78 ty=16
+[INFO] [act] #16 78 -> 102 ty=16
+[INFO] [act] #17 102 -> 78 ty=16
+[INFO] [act] #18 78 -> 33 ty=2
+[INFO] [act] #19 33 -> 3 ty=2
+[INFO] [act] #20 3 -> 0 ty=1
+[INFO] [act] #21 0 -> 5 ty=16
+[INFO] [act] #22 5 -> 0 ty=1
+[INFO] [act] #23 0 -> 102 ty=16
+[INFO] [act] #24 102 -> 78 ty=16
+[INFO] [act] #25 78 -> 33 ty=2
+[INFO] [act] #26 33 -> 3 ty=2
+[INFO] [act] #27 3 -> 0 ty=1
+[INFO] [act] #28 0 -> 227 ty=1
+[INFO] [act] #29 227 -> 0 ty=1
+[INFO] [act] #30 0 -> 227 ty=1
+[INFO] [act] #31 227 -> 0 ty=1
+[INFO] [act] #32 0 -> 227 ty=1
+[INFO] [act] #33 227 -> 0 ty=1
+[INFO] [act] #34 0 -> 9 ty=2
+[INFO] [act] #35 9 -> 1 ty=2
+[INFO] [act] #36 1 -> 0 ty=1
+[INFO] [act] #37 0 -> 1 ty=2
+[INFO] [act] #38 1 -> 23 ty=2
+[INFO] [act] #39 23 -> 22 ty=2
+[INFO] [act] #40 22 -> 175 ty=1
+[INFO] [act] #41 175 -> 14 ty=4
+[INFO] [act] #42 14 -> 37 ty=2
+[INFO] [act] #43 37 -> 33 ty=2
+[INFO] [act] #44 33 -> 102 ty=16
+[INFO] [lifesteal] first hit form=prowler player=0x777228A0
+[INFO] [act] #45 102 -> 75 ty=16
+[INFO] [act] #46 75 -> 33 ty=2
+[INFO] [act] #47 33 -> 3 ty=2
+[INFO] [act] #48 3 -> 51 ty=2
+[INFO] [act] #49 51 -> 102 ty=16
+[INFO] [act] #50 102 -> 75 ty=16
+[INFO] [act] #51 75 -> 33 ty=2
+[INFO] [act] #52 33 -> 175 ty=1
+[INFO] [act] #53 175 -> 33 ty=2
+[INFO] [act] #54 33 -> 3 ty=2
+[INFO] [act] #55 3 -> 0 ty=1
+[INFO] [act] #56 0 -> 9 ty=2
+[INFO] [act] #57 9 -> 1 ty=2
+[INFO] [act] #58 1 -> 175 ty=1
+[INFO] [act] #59 175 -> 33 ty=2
+[INFO] [act] #60 33 -> 175 ty=1
+[INFO] [act] #61 175 -> 176 ty=1
+[INFO] [act] #62 176 -> 33 ty=2
+[INFO] [act] #63 33 -> 175 ty=1
+[INFO] [act] #64 175 -> 25 ty=64
+[INFO] [act] #65 25 -> 177 ty=1
+[INFO] [act] #66 177 -> 172 ty=1
+[INFO] [act] #67 172 -> 174 ty=1
+[INFO] [act] #68 174 -> 10 ty=16
+[INFO] [act] #69 10 -> 175 ty=1
+[INFO] [act] #70 175 -> 33 ty=2
+[INFO] [act] #71 33 -> 36 ty=64
+[INFO] [act] #72 36 -> 177 ty=1
+[INFO] [act] #73 177 -> 172 ty=1
+[INFO] [act] #74 172 -> 174 ty=1
+[INFO] [act] #75 174 -> 10 ty=16
+[INFO] [lifesteal] heal form=prowler dmg=22 heal=+2 hp=35/140
+[INFO] [act] #76 10 -> 5 ty=256
+[INFO] [act] #77 5 -> 223 ty=1
+[INFO] [act] #78 223 -> 0 ty=1
+[INFO] [act] #79 0 -> 1 ty=2
+[INFO] [act] #80 1 -> 0 ty=1
+[INFO] [act] #81 0 -> 1 ty=2
+[INFO] [act] #82 1 -> 175 ty=1
+[INFO] [act] #83 175 -> 0 ty=1
+[INFO] [act] #84 0 -> 1 ty=2
+[INFO] [act] #85 1 -> 175 ty=1
+[INFO] [act] #86 175 -> 177 ty=1
+[INFO] [act] #87 177 -> 176 ty=1
+[INFO] [act] #88 176 -> 0 ty=1
+[INFO] [act] #89 0 -> 1 ty=2
+[INFO] [act] #90 1 -> 175 ty=1
+[INFO] [act] #91 175 -> 171 ty=1
+[INFO] [act] #92 171 -> 174 ty=1
+[INFO] [act] #93 174 -> 10 ty=16
+[INFO] [act] #94 10 -> 177 ty=1
+[INFO] [act] #95 177 -> 176 ty=1
+[INFO] [act] #96 176 -> 33 ty=2
+[INFO] [act] #97 33 -> 175 ty=1
+[INFO] [act] #98 175 -> 176 ty=1
+[INFO] [act] #99 176 -> 10 ty=16
+[INFO] [act] #100 10 -> 21 ty=64
+[INFO] [act] #101 21 -> 25 ty=64
+[INFO] [act] #102 25 -> 0 ty=1
+[INFO] [act] #103 0 -> 1 ty=1
+[INFO] [act] #104 1 -> 0 ty=1
+[INFO] [act] #105 0 -> 1 ty=2
+[INFO] [act] #106 1 -> 175 ty=1
+[INFO] [act] #107 175 -> 176 ty=1
+[INFO] [act] #108 176 -> 21 ty=64
+[INFO] [act] #109 21 -> 5 ty=256
+[INFO] [act] #110 5 -> 102 ty=16
+[INFO] [act] #111 102 -> 78 ty=16
+[INFO] [act] #112 78 -> 102 ty=16
+[INFO] [act] #113 102 -> 78 ty=16
+[INFO] [act] #114 78 -> 0 ty=1
+[INFO] [act] #115 0 -> 5 ty=256
+[INFO] [act] #116 5 -> 102 ty=16
+[INFO] [sa] claw 102 (ty=16) hit -> flinch 4 (ty=64), restore in 3f
+[INFO] [act] #117 102 -> 4 ty=64
+[INFO] [sa] restore 4 -> 102 sent (next tick verifies)
+[INFO] [act] #118 4 -> 102 ty=16
+[INFO] [sa] restore verify OK: ty=16 act=102
+[INFO] [sa] claw 102 (ty=16) hit -> flinch 4 (ty=64), restore in 3f
+[INFO] [act] #119 102 -> 4 ty=64
+[INFO] [sa] restore 4 -> 102 sent (next tick verifies)
+[INFO] [act] #120 4 -> 102 ty=16
+[INFO] [sa] restore verify OK: ty=16 act=102
+[INFO] [act] #121 102 -> 75 ty=16
+[INFO] [act] #122 75 -> 0 ty=1
+[INFO] [act] #123 0 -> 5 ty=256
+[INFO] [act] #124 5 -> 223 ty=1
+[INFO] [act] #125 223 -> 177 ty=1
+[INFO] [act] #126 177 -> 0 ty=1
+[INFO] [act] #127 0 -> 1 ty=2
+[INFO] [act] #128 1 -> 0 ty=1
+[INFO] [act] #129 0 -> 9 ty=2
+[INFO] [act] #130 9 -> 1 ty=2
+[INFO] [act] #131 1 -> 175 ty=1
+[INFO] [act] #132 175 -> 176 ty=1
+[INFO] [act] #133 176 -> 15 ty=4
+[INFO] [act] #134 15 -> 23 ty=2
+[INFO] [act] #135 23 -> 22 ty=2
+[INFO] [act] #136 22 -> 175 ty=1
+[INFO] [act] #137 175 -> 176 ty=1
+[INFO] [act] #138 176 -> 0 ty=1
+[INFO] [act] #139 0 -> 1 ty=2
+[INFO] [act] #140 1 -> 0 ty=1
+[INFO] [act] #141 0 -> 9 ty=2
+[INFO] [act] #142 9 -> 1 ty=2
+[INFO] [act] #143 1 -> 0 ty=256

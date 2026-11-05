@@ -5,6 +5,19 @@ Nintendo Switch 版 Monster Hunter Generations Ultimate 1.4（Title ID
 
 本仓库**不包含**任何游戏解包数据、ARC、NSP、NRO、静态库或其他编译产物。
 
+## 猎猫霸体插件 INI 化版（2026-11-06，v2.2.4）
+
+`plugin_sa_ini/` 是 prowler_sa 的可配置版本：霸体动作、受击类型、回避保护次数、
+ZL/ZR 映射、日志上限全部搬进 `prowler_sa.ini`，改数值不用重编。
+
+- 技术档案（动作数据、实现方式、踩坑清单）：`docs/猎猫霸体插件_INI化_技术档案.md`
+- 构建：`powershell -ExecutionPolicy Bypass -File plugin_sa_ini/build_sa_ini.ps1`
+- 动作普查工具：`node tools/act_census.mjs <forge-loader.log>`
+- 实测配置样例：`docs/实测配置/prowler_sa_爆弹猫_20261106.ini`
+
+`plugin/` 是改造前的原版源码，保留作为对照。两者共用同一套 `link/switch32.ld`；
+`lib/libmhfx.a` 不随仓库分发，缺它无法链接。
+
 ## 目录
 
 - `plugin/` — 猎猫插件 Rust 源码（`plugin/src/lib.rs`）与 Forge 构建配置。
