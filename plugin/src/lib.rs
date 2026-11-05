@@ -292,15 +292,17 @@ fn on_attack_tick(player: u32) -> i32 {
                 || prev_act == ACT_CLAW_FINISH
                 || prev_act == ACT_CLAW_FINISH_EX
                 || act == ACT_CLAW_FINISH
-                || act == ACT_CLAW_FINISH_EX)
+                || act == ACT_CLAW_FINISH_EX
+                || act == SPECIAL_ACT)
         {
             dbg_log!("[act] {} -> {} ty={}", prev_act, act, ty);
         }
 
         // ---- ZL：映射到特殊攻击（type 16 / act 0x5B） ----
         if ZL_REQ.swap(0, Ordering::Relaxed) == 1 {
-            let r = change_action(player, TARGET_TYPE as i32, SPECIAL_ACT as i32, 0);
-            dbg_log!("[zl] special 0x5B change={} (from {}/{})", r, ty, act);
+            let _ = change_action(player, TARGET_TYPE as i32, SPECIAL_ACT as i32, 0);
+            // change_action 正常路径固定返回 0，不能用返回值判断成败
+            dbg_log!("[zl] special 0x5B sent (from {}/{})", ty, act);
             return original!(player);
         }
 
