@@ -45,8 +45,6 @@ static ZL_REQ: AtomicU32 = AtomicU32::new(0);
 static ZR_REQ: AtomicU32 = AtomicU32::new(0);
 // 诊断：记录 "-" 按下时的动作与随后 90 次调用内的动作切换
 static MINUS_TICK: AtomicU32 = AtomicU32::new(0);
-// 诊断：ZL 触发后连续打印几帧的当前动作
-static ZL_PROBE: AtomicU32 = AtomicU32::new(0);
 
 // 回避类（type 1）：每次动作开始保护 24 次；后空翻额外带 24 次尾窗
 static EV_ACT: AtomicU32 = AtomicU32::new(0xFFFF); // 当前回避动作号，用于识别新动作
@@ -60,6 +58,14 @@ struct MhfxContext {
     w: [u32; 20],
 }
 
+#[repr(C)]
+struct MhfxPlacement {
+    position: [f32; 3],
+    scale: [f32; 3],
+    euler: [f32; 3],
+    area: u32,
+}
+
 static mut MHFX: MhfxContext = MhfxContext { w: [0; 20] };
 static MHFX_OPEN: AtomicU32 = AtomicU32::new(0);
 
@@ -67,23 +73,49 @@ unsafe extern "C" {
     fn mhfx_open(ctx: *mut MhfxContext, main_base: u32) -> i32;
     fn mhfx_tick(ctx: *mut MhfxContext) -> u32;
     fn mhfx_emit_actor(ctx: *mut MhfxContext, effect: u32, hunter: *mut core::ffi::c_void) -> i32;
+    fn mhfx_placement_from_actor(
+        p: *mut MhfxPlacement,
+        hunter: *const core::ffi::c_void,
+        scale: f32,
+    ) -> i32;
+    fn mhfx_gp_sound(
+        ctx: *mut MhfxContext,
+        hunter: *mut core::ffi::c_void,
+        world_position: *const f32,
+    ) -> i32;
 }
 
-/// 效果 2 = 斩裂火花（w04_005，最小、点状），只发光效、不播音效。
+/// 效果 2 = 斩裂火花（w04_005，最小、点状）。
 const MHFX_FLASH: u32 = 2;
+/// 拦截受击时是否同时播放 GP 音效。
+const MHFX_FLASH_SOUND: bool = true;
 
 /// 只有真正拦截掉一次受击时才调用，不再是动作结束固定播。
 unsafe fn mhfx_flash(player: u32) {
     if MHFX_OPEN.load(Ordering::Relaxed) == 0 {
         return;
     }
-    let _ = unsafe {
-        mhfx_emit_actor(
-            core::ptr::addr_of_mut!(MHFX),
-            MHFX_FLASH,
-            player as *mut core::ffi::c_void,
-        )
-    };
+    let hunter = player as *mut core::ffi::c_void;
+    let _ = unsafe { mhfx_emit_actor(core::ptr::addr_of_mut!(MHFX), MHFX_FLASH, hunter) };
+
+    if MHFX_FLASH_SOUND {
+        let mut p = MhfxPlacement {
+            position: [0.0; 3],
+            scale: [1.0; 3],
+            euler: [0.0; 3],
+            area: 0,
+        };
+        let _ = unsafe {
+            mhfx_placement_from_actor(core::ptr::addr_of_mut!(p), player as *const core::ffi::c_void, 1.0)
+        };
+        let _ = unsafe {
+            mhfx_gp_sound(
+                core::ptr::addr_of_mut!(MHFX),
+                hunter,
+                p.position.as_ptr(),
+            )
+        };
+    }
 }
 
 // 减伤用的动作锁存
@@ -301,9 +333,7 @@ fn on_attack_tick(player: u32) -> i32 {
                 || prev_act == ACT_CLAW_FINISH
                 || prev_act == ACT_CLAW_FINISH_EX
                 || act == ACT_CLAW_FINISH
-                || act == ACT_CLAW_FINISH_EX
-                || act == ZL_ACT
-                || act == ZR_ACT)
+                || act == ACT_CLAW_FINISH_EX)
         {
             dbg_log!("[act] {} -> {} ty={}", prev_act, act, ty);
         }
@@ -314,24 +344,15 @@ fn on_attack_tick(player: u32) -> i32 {
         if since_minus <= 90 && prev_act != act {
             dbg_log!("[minus] +{} {} -> {} ty={}", since_minus, prev_act, act, ty);
         }
-        // 诊断：ZL/ZR 触发后连续打印 5 帧当前动作
-        if ZL_PROBE.load(Ordering::Relaxed) > 0 {
-            ZL_PROBE.fetch_sub(1, Ordering::Relaxed);
-            dbg_log!("[zl] probe {}/{}", ty, act);
-        }
 
         // ---- ZL：野兽猫 70a 空翻双爪（type 16 / act 70） ----
         if ZL_REQ.swap(0, Ordering::Relaxed) == 1 {
             let _ = change_action(player, TARGET_TYPE as i32, ZL_ACT as i32, 0);
-            ZL_PROBE.store(5, Ordering::Relaxed);
-            dbg_log!("[zl] act {} sent (from {}/{})", ZL_ACT, ty, act);
             return original!(player);
         }
-        // ---- ZR：236 “j回一下”（type 1 假设） ----
+        // ---- ZR：236 “j回一下”（type 1） ----
         if ZR_REQ.swap(0, Ordering::Relaxed) == 1 {
             let _ = change_action(player, ZR_TYPE as i32, ZR_ACT as i32, 0);
-            ZL_PROBE.store(5, Ordering::Relaxed);
-            dbg_log!("[zr] act {} sent (from {}/{})", ZR_ACT, ty, act);
             return original!(player);
         }
 
