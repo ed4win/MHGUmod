@@ -40,8 +40,13 @@ static HIT_Z: AtomicU32 = AtomicU32::new(0);
 // 动作切换记录（用于确认 105 之后实际切到哪个 act）
 static PREV_ACT: AtomicU32 = AtomicU32::new(0xFFFF);
 
-// ZL -> 特殊攻击（type 16 / act 0x5B）请求，在受击钩子里执行
+// ZL/ZR 动作请求，在受击钩子里执行
 static ZL_REQ: AtomicU32 = AtomicU32::new(0);
+static ZR_REQ: AtomicU32 = AtomicU32::new(0);
+// 诊断：记录 "-" 按下时的动作与随后 90 次调用内的动作切换
+static MINUS_TICK: AtomicU32 = AtomicU32::new(0);
+// 诊断：ZL 触发后连续打印几帧的当前动作
+static ZL_PROBE: AtomicU32 = AtomicU32::new(0);
 
 // 回避类（type 1）：每次动作开始保护 24 次；后空翻额外带 24 次尾窗
 static EV_ACT: AtomicU32 = AtomicU32::new(0xFFFF); // 当前回避动作号，用于识别新动作
@@ -135,8 +140,11 @@ const ACT_CLAW_FINISH_EX: u32 = 107;
 /// 诊断开关：为true时记录所有动作切换（用来抓 "-" 特殊攻击触发的 act）。
 /// 抓完就改回 false，避免日志刷满。
 const LOG_ALL_ACTS: bool = false;
-/// 特殊攻击：plcmd 组 0x0010（type 16）/ act 0x5B
-const SPECIAL_ACT: u32 = 0x5B;
+/// ZL -> 野兽猫 70a 空翻双爪（type 16 / act 70）
+const ZL_ACT: u32 = 70;
+/// ZR -> 236 “j回一下”（type 1 假设，待实机确认）
+const ZR_ACT: u32 = 236;
+const ZR_TYPE: u32 = 1;
 
 /// 承伤百分比：普通状态 / 69 / 102
 const PCT_NORMAL: i32 = 85;
@@ -273,6 +281,7 @@ fn on_attack_tick(player: u32) -> i32 {
     unsafe {
         if !is_prowler(player) {
             ZL_REQ.store(0, Ordering::Relaxed);
+            ZR_REQ.store(0, Ordering::Relaxed);
             return original!(player);
         }
         FRAME.fetch_add(1, Ordering::Relaxed);
@@ -293,16 +302,36 @@ fn on_attack_tick(player: u32) -> i32 {
                 || prev_act == ACT_CLAW_FINISH_EX
                 || act == ACT_CLAW_FINISH
                 || act == ACT_CLAW_FINISH_EX
-                || act == SPECIAL_ACT)
+                || act == ZL_ACT
+                || act == ZR_ACT)
         {
             dbg_log!("[act] {} -> {} ty={}", prev_act, act, ty);
         }
 
-        // ---- ZL：映射到特殊攻击（type 16 / act 0x5B） ----
+        // 诊断："-" 按下后 90 次调用内的动作变化
+        let tick = TICK.load(Ordering::Relaxed);
+        let since_minus = tick.wrapping_sub(MINUS_TICK.load(Ordering::Relaxed));
+        if since_minus <= 90 && prev_act != act {
+            dbg_log!("[minus] +{} {} -> {} ty={}", since_minus, prev_act, act, ty);
+        }
+        // 诊断：ZL/ZR 触发后连续打印 5 帧当前动作
+        if ZL_PROBE.load(Ordering::Relaxed) > 0 {
+            ZL_PROBE.fetch_sub(1, Ordering::Relaxed);
+            dbg_log!("[zl] probe {}/{}", ty, act);
+        }
+
+        // ---- ZL：野兽猫 70a 空翻双爪（type 16 / act 70） ----
         if ZL_REQ.swap(0, Ordering::Relaxed) == 1 {
-            let _ = change_action(player, TARGET_TYPE as i32, SPECIAL_ACT as i32, 0);
-            // change_action 正常路径固定返回 0，不能用返回值判断成败
-            dbg_log!("[zl] special 0x5B sent (from {}/{})", ty, act);
+            let _ = change_action(player, TARGET_TYPE as i32, ZL_ACT as i32, 0);
+            ZL_PROBE.store(5, Ordering::Relaxed);
+            dbg_log!("[zl] act {} sent (from {}/{})", ZL_ACT, ty, act);
+            return original!(player);
+        }
+        // ---- ZR：236 “j回一下”（type 1 假设） ----
+        if ZR_REQ.swap(0, Ordering::Relaxed) == 1 {
+            let _ = change_action(player, ZR_TYPE as i32, ZR_ACT as i32, 0);
+            ZL_PROBE.store(5, Ordering::Relaxed);
+            dbg_log!("[zr] act {} sent (from {}/{})", ZR_ACT, ty, act);
             return original!(player);
         }
 
@@ -450,9 +479,24 @@ fn on_hp_delta(player: u32, delta: i32, mode: i32) -> i32 {
 pub extern "C" fn forge_onUpdate(_dt: f32) {
     TICK.fetch_add(1, Ordering::Relaxed);
 
-    // ZL 按下：记一个请求，等下一次受击钩子（游戏上下文）里执行特殊攻击
+    // ZL / ZR 按下：记请求，等下一次受击钩子（游戏上下文）里执行
     if Input::is_button_pressed(Button::ZL) {
         ZL_REQ.store(1, Ordering::Relaxed);
+    }
+    if Input::is_button_pressed(Button::ZR) {
+        ZR_REQ.store(1, Ordering::Relaxed);
+    }
+
+    // 诊断："-" 按下时的动作，以及随后 90 次调用内的动作变化
+    if Input::is_button_pressed(Button::Minus) {
+        MINUS_TICK.store(TICK.load(Ordering::Relaxed), Ordering::Relaxed);
+        let p = CUR.load(Ordering::Relaxed);
+        if is_prowler(p) {
+            let (ty, act) = act_of(p);
+            dbg_log!("[minus] pressed at {}/{}", ty, act);
+        } else {
+            dbg_log!("[minus] pressed (no prowler)");
+        }
     }
 
     // MHFX 每帧驱动；即使后面提前 return 也要先跑
